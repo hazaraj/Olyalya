@@ -24,5 +24,5 @@ interface HolidayApi {
     suspend fun getHolidays(
         @Path("year") year: Int,
         @Path("countryCode") countryCode: String
-    ): HolidayResponse
+    ): HolidayResponse?
 }

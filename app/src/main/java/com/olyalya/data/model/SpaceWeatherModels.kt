@@ -1,6 +1,28 @@
 package com.olyalya.data.model
 
 import com.squareup.moshi.Json
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
+
+// NOAA отдаёт то "2026-12-25T00:00:00", то "...Z"/"+00:00", то "2026-12-25 00:00"
+internal fun parseNoaaDateTime(raw: String): OffsetDateTime {
+    val s = raw.trim().replace(" ", "T")
+    return try {
+        OffsetDateTime.parse(s)
+    } catch (e: Exception) {
+        try {
+            LocalDateTime.parse(s).atOffset(ZoneOffset.UTC)
+        } catch (e: Exception) {
+            try {
+                LocalDateTime.parse(s.substringBefore('.').let { if (it.length == 16) "$it:00" else it }).atOffset(ZoneOffset.UTC)
+            } catch (e: Exception) {
+                OffsetDateTime.ofInstant(Instant.EPOCH, ZoneOffset.UTC)
+            }
+        }
+    }
+}
 
 // Kp Index Observed (last ~7 days)
 typealias KpIndexResponse = List<KpIndexEntry>
@@ -11,7 +33,7 @@ data class KpIndexEntry(
     @Json(name = "a_running") val aRunning: Int?,
     @Json(name = "station_count") val stationCount: Int?
 ) {
-    val dateTime: java.time.OffsetDateTime = java.time.OffsetDateTime.parse(timeTag)
+    val dateTime: java.time.OffsetDateTime = parseNoaaDateTime(timeTag)
     val date: java.time.LocalDate = dateTime.toLocalDate()
     val hour: Int = dateTime.hour
     
@@ -35,7 +57,7 @@ data class KpForecastEntry(
     @Json(name = "observed") val observed: String, // "observed", "estimated", "predicted"
     @Json(name = "noaa_scale") val noaaScale: String? // "G1", "G2", etc.
 ) {
-    val dateTime: java.time.OffsetDateTime = java.time.OffsetDateTime.parse(timeTag)
+    val dateTime: java.time.OffsetDateTime = parseNoaaDateTime(timeTag)
     val date: java.time.LocalDate = dateTime.toLocalDate()
     val hour: Int = dateTime.hour
     val isForecast: Boolean = observed != "observed"
@@ -60,7 +82,7 @@ data class SpaceWeatherAlert(
     @Json(name = "message") val message: String
 ) {
     val issuedAt: java.time.OffsetDateTime = try {
-        java.time.OffsetDateTime.parse(issueDatetime.replace(" ", "T") + "Z")
+        parseNoaaDateTime(issueDatetime)
     } catch (e: Exception) {
         java.time.OffsetDateTime.now()
     }

@@ -91,14 +91,14 @@ fun MoonCard(
                 MoonTimeItem(
                     icon = "🌅",
                     label = "Восход",
-                    time = moonState.currentPhase.moonrise?.let { java.time.OffsetDateTime.parse(it).toInstant().toEpochMilli().formatTime() } ?: "—",
+                    time = moonState.currentPhase.moonrise?.let { runCatching { com.olyalya.data.model.parseNoaaDateTime(it).toInstant().toEpochMilli().formatTime() }.getOrDefault("—") } ?: "—",
                     palette = palette,
                     modifier = Modifier.weight(1f)
                 )
                 MoonTimeItem(
                     icon = "🌇",
                     label = "Закат",
-                    time = moonState.currentPhase.moonset?.let { java.time.OffsetDateTime.parse(it).toInstant().toEpochMilli().formatTime() } ?: "—",
+                    time = moonState.currentPhase.moonset?.let { runCatching { com.olyalya.data.model.parseNoaaDateTime(it).toInstant().toEpochMilli().formatTime() }.getOrDefault("—") } ?: "—",
                     palette = palette,
                     modifier = Modifier.weight(1f)
                 )
