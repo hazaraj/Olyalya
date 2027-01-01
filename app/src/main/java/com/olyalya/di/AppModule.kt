@@ -6,8 +6,10 @@ import com.olyalya.data.api.HistoryApi
 import com.olyalya.data.api.HolidayApi
 import com.olyalya.data.api.MeteostatApi
 import com.olyalya.data.api.MoonApi
+import com.olyalya.data.api.OpenMeteoWeatherApi
 import com.olyalya.data.api.OpenWeatherApi
 import com.olyalya.data.api.SpaceWeatherApi
+import com.olyalya.data.location.LocationProvider
 import com.olyalya.data.local.HistoricalDataLoader
 import com.olyalya.data.local.WeatherDatabase
 import com.olyalya.data.repository.WeatherRepository
@@ -164,6 +166,12 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideOpenMeteoWeatherApi(@Named("openmeteo") retrofit: Retrofit): OpenMeteoWeatherApi {
+        return retrofit.create(OpenMeteoWeatherApi::class.java)
+    }
+
+    @Provides
+    @Singleton
     fun provideHistoryApi(@Named("history") retrofit: Retrofit): HistoryApi {
         return retrofit.create(HistoryApi::class.java)
     }
@@ -188,19 +196,24 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideLocationProvider(@ApplicationContext context: Context, client: OkHttpClient): LocationProvider {
+        return LocationProvider(context, client)
+    }
+
+    @Provides
+    @Singleton
     fun provideWeatherRepository(
-        openWeatherApi: OpenWeatherApi,
-        forecastApi: ForecastApi,
-        meteostatApi: MeteostatApi,
+        openMeteoWeatherApi: OpenMeteoWeatherApi,
         spaceWeatherApi: SpaceWeatherApi,
         moonApi: MoonApi,
         historyApi: HistoryApi,
         holidayApi: HolidayApi,
         historicalDataLoader: HistoricalDataLoader,
         database: WeatherDatabase,
+        locationProvider: LocationProvider,
         @ApplicationContext context: Context
     ): WeatherRepository {
-        return WeatherRepositoryImpl(openWeatherApi, forecastApi, meteostatApi, spaceWeatherApi, moonApi, historyApi, holidayApi, historicalDataLoader, database, context)
+        return WeatherRepositoryImpl(openMeteoWeatherApi, spaceWeatherApi, moonApi, historyApi, holidayApi, historicalDataLoader, database, locationProvider, context)
     }
 
     @Provides

@@ -62,6 +62,26 @@ fun MainScreen(navController: NavController) {
     val holidayState by viewModel.holidayState.collectAsState()
     val context = LocalContext.current
 
+    val locationPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
+    ) { result ->
+        if (result.values.any { it }) {
+            viewModel.loadAllData(true)
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val fine = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+        val coarse = context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (fine != android.content.pm.PackageManager.PERMISSION_GRANTED &&
+            coarse != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            locationPermissionLauncher.launch(arrayOf(
+                android.Manifest.permission.ACCESS_FINE_LOCATION,
+                android.Manifest.permission.ACCESS_COARSE_LOCATION
+            ))
+        }
+    }
+
     val isRefreshing = uiState is WeatherUiState.Loading
 
     val scrollState = rememberScrollState()

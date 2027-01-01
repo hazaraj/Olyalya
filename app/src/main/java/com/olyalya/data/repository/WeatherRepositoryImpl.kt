@@ -2,20 +2,20 @@ package com.olyalya.data.repository
 
 import android.content.Context
 import com.olyalya.data.api.ApiConstants
-import com.olyalya.data.api.ForecastApi
-import com.olyalya.data.api.MeteostatApi
 import com.olyalya.data.api.MoonApi
-import com.olyalya.data.api.OpenWeatherApi
+import com.olyalya.data.api.MeteostatApi
+import com.olyalya.data.api.OpenMeteoWeatherApi
 import com.olyalya.data.api.SpaceWeatherApi
 import com.olyalya.data.local.HistoricalDataLoader
 import com.olyalya.data.local.WeatherDatabase
 import com.olyalya.data.api.HistoryApi
 import com.olyalya.data.api.HolidayApi
+import com.olyalya.data.location.LocationProvider
 import com.olyalya.data.model.CurrentWeatherEntity
-import com.olyalya.data.model.CurrentWeatherResponse
 import com.olyalya.data.model.CurrentWeatherUi
 import com.olyalya.data.model.FiftyYearChartPoint
 import com.olyalya.data.model.ForecastEntry
+import com.olyalya.data.model.ForecastMain
 import com.olyalya.data.model.HistoryEvent
 import com.olyalya.data.model.HistoryUiState
 import com.olyalya.data.model.HistoricalAnomaly
@@ -27,11 +27,16 @@ import com.olyalya.data.model.KpForecastEntry
 import com.olyalya.data.model.KpIndexEntry
 import com.olyalya.data.model.MoonPhaseData
 import com.olyalya.data.model.MoonUiState
+import com.olyalya.data.model.OpenMeteoResponse
 import com.olyalya.data.model.SpaceWeatherAlert
 import com.olyalya.data.model.SpaceWeatherUiState
 import com.olyalya.data.model.StormLevel
 import com.olyalya.data.model.TemperatureTrendPoint
+import com.olyalya.data.model.Weather
+import com.olyalya.data.model.Wind
+import com.olyalya.data.model.Clouds
 import com.olyalya.util.formatTempOneDecimal
+import com.olyalya.util.wmoWeatherInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -50,15 +55,14 @@ import javax.inject.Singleton
 
 @Singleton
 class WeatherRepositoryImpl @Inject constructor(
-    private val openWeatherApi: OpenWeatherApi,
-    private val forecastApi: ForecastApi,
-    private val meteostatApi: MeteostatApi,
+    private val openMeteoWeatherApi: OpenMeteoWeatherApi,
     private val spaceWeatherApi: SpaceWeatherApi,
     private val moonApi: MoonApi,
     private val historyApi: HistoryApi,
     private val holidayApi: HolidayApi,
     private val historicalDataLoader: HistoricalDataLoader,
     private val database: WeatherDatabase,
+    private val locationProvider: LocationProvider,
     private val context: Context
 ) : WeatherRepository {
     
@@ -83,16 +87,13 @@ class WeatherRepositoryImpl @Inject constructor(
         }
         
         try {
-            val apiKey = getOpenWeatherApiKey()
-            val response = openWeatherApi.getCurrentWeather(
-                lat = ApiConstants.ROSTOV_LAT,
-                lon = ApiConstants.ROSTOV_LON,
-                units = ApiConstants.UNITS_METRIC,
-                lang = ApiConstants.LANG_RU,
-                apiKey = apiKey
+            val location = locationProvider.getLocation()
+            val response = openMeteoWeatherApi.getWeather(
+                latitude = location.latitude,
+                longitude = location.longitude
             )
             
-            val uiModel = response.toUiModel()
+            val uiModel = response.toCurrentUi(location.cityName)
             val entity = CurrentWeatherEntity(
                 cityName = uiModel.cityName,
                 temperature = uiModel.temperature,
@@ -130,56 +131,12 @@ class WeatherRepositoryImpl @Inject constructor(
     
     override suspend fun getForecast(): Result<List<ForecastEntry>> = withContext(Dispatchers.IO) {
         try {
-            val apiKey = getOpenWeatherApiKey()
-            val response = forecastApi.getForecast(
-                lat = ApiConstants.ROSTOV_LAT,
-                lon = ApiConstants.ROSTOV_LON,
-                units = ApiConstants.UNITS_METRIC,
-                lang = ApiConstants.LANG_RU,
-                apiKey = apiKey
+            val location = locationProvider.getLocation()
+            val response = openMeteoWeatherApi.getWeather(
+                latitude = location.latitude,
+                longitude = location.longitude
             )
-            
-            // Group by day and take daily summaries
-            val dailyForecasts = response.list
-                .groupBy { it.date }
-                .mapValues { (_, entries) ->
-                    // Create daily summary from 3-hour entries
-                    val temps = entries.map { it.main.temp }
-                    val minTemp = temps.minOrNull() ?: 0.0
-                    val maxTemp = temps.maxOrNull() ?: 0.0
-                    val avgHumidity = entries.map { it.main.humidity }.average()
-                    val avgPressure = entries.map { it.main.pressure }.average().toInt()
-                    val maxWind = entries.map { it.wind.speed }.maxOrNull() ?: 0.0
-                    val maxPop = entries.map { it.pop }.maxOrNull() ?: 0.0
-                    val condition = entries.maxByOrNull { it.pop }?.weather?.firstOrNull()?.main ?: "Clear"
-                    val iconCode = entries.maxByOrNull { it.pop }?.weather?.firstOrNull()?.icon ?: "01d"
-                    val description = entries.maxByOrNull { it.pop }?.weather?.firstOrNull()?.description ?: "ясно"
-                    
-                    // Create a representative entry for the day
-                    val midDayEntry = entries.find { it.hour == 12 } ?: entries[entries.size / 2]
-                    midDayEntry.copy(
-                        main = midDayEntry.main.copy(
-                            temp = (minTemp + maxTemp) / 2,
-                            temp_min = minTemp,
-                            temp_max = maxTemp,
-                            humidity = avgHumidity.toInt(),
-                            pressure = avgPressure
-                        ),
-                        weather = listOf(midDayEntry.weather.first().copy(
-                            main = condition,
-                            description = description,
-                            icon = iconCode
-                        )),
-                        wind = midDayEntry.wind.copy(speed = maxWind),
-                        pop = maxPop
-                    )
-                }
-                .values
-                .sortedBy { it.date }
-                .take(5)
-                .toList()
-            
-            Result.success(dailyForecasts)
+            Result.success(response.toForecastEntries())
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -248,9 +205,10 @@ class WeatherRepositoryImpl @Inject constructor(
     
     override suspend fun getMoonPhase(): Result<MoonUiState> = withContext(Dispatchers.IO) {
         try {
+            val location = locationProvider.getLocation()
             val response = moonApi.getMoonPhase(
-                latitude = ApiConstants.ROSTOV_LAT,
-                longitude = ApiConstants.ROSTOV_LON,
+                latitude = location.latitude,
+                longitude = location.longitude,
                 daily = "moonrise,moonset,moon_phase",
                 timezone = "auto",
                 forecastDays = 7
@@ -601,23 +559,60 @@ class WeatherRepositoryImpl @Inject constructor(
         return context.getString(com.olyalya.R.string.openweather_api_key)
     }
     
-    private fun CurrentWeatherResponse.toUiModel(): CurrentWeatherUi {
-        val weatherInfo = weather.firstOrNull()
+    private fun OpenMeteoResponse.toCurrentUi(cityName: String): CurrentWeatherUi {
+        val c = current
+        val isDay = (c?.isDay ?: 1) == 1
+        val info = wmoWeatherInfo(c?.weatherCode ?: 3, isDay)
+        val zone = java.time.ZoneId.systemDefault()
         return CurrentWeatherUi(
-            cityName = name,
-            temperature = main.temp,
-            feelsLike = main.feelsLike,
-            condition = weatherInfo?.main ?: "Clear",
-            conditionDescription = weatherInfo?.description ?: "",
-            iconCode = weatherInfo?.icon ?: "01d",
-            humidity = main.humidity,
-            pressure = main.pressure,
-            windSpeed = wind?.speed ?: 0.0,
-            windDirection = wind?.deg ?: 0,
-            sunrise = sys?.sunrise ?: 0L,
-            sunset = sys?.sunset ?: 0L,
+            cityName = cityName,
+            temperature = c?.temperature ?: 0.0,
+            feelsLike = c?.apparentTemperature ?: c?.temperature ?: 0.0,
+            condition = info.main,
+            conditionDescription = info.description,
+            iconCode = info.icon,
+            humidity = c?.humidity ?: 0,
+            pressure = (c?.surfacePressure ?: 0.0).roundToInt(),
+            windSpeed = c?.windSpeed ?: 0.0,
+            windDirection = c?.windDirection ?: 0,
+            sunrise = daily?.sunrise?.firstOrNull()?.let { parseLocalMillis(it, zone) } ?: 0L,
+            sunset = daily?.sunset?.firstOrNull()?.let { parseLocalMillis(it, zone) } ?: 0L,
             lastUpdated = System.currentTimeMillis()
         )
+    }
+
+    private fun parseLocalMillis(value: String, zone: java.time.ZoneId): Long =
+        runCatching { LocalDateTime.parse(value).atZone(zone).toInstant().toEpochMilli() }.getOrDefault(0L)
+
+    private fun OpenMeteoResponse.toForecastEntries(): List<ForecastEntry> {
+        val d = daily ?: return emptyList()
+        val days = d.time ?: return emptyList()
+        return days.mapIndexedNotNull { i, dateStr ->
+            val date = runCatching { LocalDate.parse(dateStr) }.getOrNull() ?: return@mapIndexedNotNull null
+            val info = wmoWeatherInfo(d.weatherCode?.getOrNull(i) ?: 3, true)
+            val maxT = d.tempMax?.getOrNull(i) ?: 0.0
+            val minT = d.tempMin?.getOrNull(i) ?: 0.0
+            val windMax = d.windSpeedMax?.getOrNull(i) ?: 0.0
+            val windDeg = d.windDirectionDominant?.getOrNull(i)?.roundToInt()
+            val pop = (d.precipitationProbabilityMax?.getOrNull(i) ?: 0.0) / 100.0
+            ForecastEntry(
+                dt = date.atTime(12, 0).toEpochSecond(ZoneOffset.UTC),
+                main = ForecastMain(
+                    temp = (maxT + minT) / 2.0,
+                    feels_like = (maxT + minT) / 2.0,
+                    temp_min = minT,
+                    temp_max = maxT,
+                    pressure = 0,
+                    humidity = 0
+                ),
+                weather = listOf(Weather(id = 0, main = info.main, description = info.description, icon = info.icon)),
+                clouds = Clouds(all = 0),
+                wind = Wind(speed = windMax, deg = windDeg, gust = null),
+                visibility = null,
+                pop = pop,
+                dt_txt = dateStr
+            )
+        }
     }
 
     private fun CurrentWeatherEntity.toUiModel(): CurrentWeatherUi {
