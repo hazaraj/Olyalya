@@ -1,5 +1,6 @@
 package com.olyalya.di
 
+import android.content.Context
 import com.olyalya.data.api.ForecastApi
 import com.olyalya.data.api.HistoryApi
 import com.olyalya.data.api.HolidayApi
@@ -24,6 +25,7 @@ import com.olyalya.domain.usecase.GetTemperatureTrendUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -157,8 +159,8 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideWeatherDatabase(@Suppress("UNUSED_PARAMETER") app: OlyalyaApplication): WeatherDatabase {
-        return WeatherDatabase.getInstance(app)
+    fun provideWeatherDatabase(@ApplicationContext context: Context): WeatherDatabase {
+        return WeatherDatabase.getInstance(context)
     }
 
     @Provides
