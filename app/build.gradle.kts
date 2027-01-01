@@ -120,7 +120,6 @@ dependencies {
 
     // Glance for App Widget
     implementation("androidx.glance:glance-appwidget:1.1.0")
-    implementation("androidx.glance:glance-wear-tiles:1.1.0")
 
     // WorkManager for widget updates
     implementation("androidx.work:work-runtime-ktx:2.9.0")
