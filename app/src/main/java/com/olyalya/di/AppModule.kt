@@ -31,6 +31,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
+import javax.inject.Named
 import javax.inject.Singleton
 
 @Module
@@ -57,6 +58,7 @@ object AppModule {
 
     @Provides
     @Singleton
+    @Named("openweather")
     fun provideOpenWeatherRetrofit(client: OkHttpClient): Retrofit {
         return Retrofit.Builder()
             .baseUrl(BASE_URL_OPENWEATHER)
@@ -67,6 +69,7 @@ object AppModule {
 
     @Provides
     @Singleton
+    @Named("meteostat")
     fun provideMeteostatRetrofit(client: OkHttpClient): Retrofit {
         return Retrofit.Builder()
             .baseUrl(BASE_URL_METEOSTAT)
@@ -77,6 +80,7 @@ object AppModule {
 
     @Provides
     @Singleton
+    @Named("noaa")
     fun provideNoaaSwpcRetrofit(client: OkHttpClient): Retrofit {
         return Retrofit.Builder()
             .baseUrl(BASE_URL_NOAA_SWPC)
@@ -87,6 +91,7 @@ object AppModule {
 
     @Provides
     @Singleton
+    @Named("openmeteo")
     fun provideOpenMeteoRetrofit(client: OkHttpClient): Retrofit {
         return Retrofit.Builder()
             .baseUrl(BASE_URL_OPEN_METEO)
@@ -97,6 +102,7 @@ object AppModule {
 
     @Provides
     @Singleton
+    @Named("history")
     fun provideHistoryRetrofit(client: OkHttpClient): Retrofit {
         return Retrofit.Builder()
             .baseUrl(BASE_URL_HISTORY)
@@ -107,6 +113,7 @@ object AppModule {
 
     @Provides
     @Singleton
+    @Named("holiday")
     fun provideHolidayRetrofit(client: OkHttpClient): Retrofit {
         return Retrofit.Builder()
             .baseUrl(BASE_URL_HOLIDAY)
@@ -117,43 +124,43 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideOpenWeatherApi(retrofit: Retrofit): OpenWeatherApi {
+    fun provideOpenWeatherApi(@Named("openweather") retrofit: Retrofit): OpenWeatherApi {
         return retrofit.create(OpenWeatherApi::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideForecastApi(retrofit: Retrofit): ForecastApi {
+    fun provideForecastApi(@Named("openweather") retrofit: Retrofit): ForecastApi {
         return retrofit.create(ForecastApi::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideMeteostatApi(retrofit: Retrofit): MeteostatApi {
+    fun provideMeteostatApi(@Named("meteostat") retrofit: Retrofit): MeteostatApi {
         return retrofit.create(MeteostatApi::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideSpaceWeatherApi(retrofit: Retrofit): SpaceWeatherApi {
+    fun provideSpaceWeatherApi(@Named("noaa") retrofit: Retrofit): SpaceWeatherApi {
         return retrofit.create(SpaceWeatherApi::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideMoonApi(retrofit: Retrofit): MoonApi {
+    fun provideMoonApi(@Named("openmeteo") retrofit: Retrofit): MoonApi {
         return retrofit.create(MoonApi::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideHistoryApi(retrofit: Retrofit): HistoryApi {
+    fun provideHistoryApi(@Named("history") retrofit: Retrofit): HistoryApi {
         return retrofit.create(HistoryApi::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideHolidayApi(retrofit: Retrofit): HolidayApi {
+    fun provideHolidayApi(@Named("holiday") retrofit: Retrofit): HolidayApi {
         return retrofit.create(HolidayApi::class.java)
     }
 
