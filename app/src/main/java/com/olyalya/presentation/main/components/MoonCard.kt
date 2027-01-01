@@ -144,24 +144,11 @@ private fun MoonVisual(phase: Double, size: androidx.compose.ui.unit.Dp) {
         
         // Illuminated portion
         if (illuminatedFraction > 0.01) {
-            val path = androidx.compose.ui.graphics.Path()
-            
             if (illuminatedFraction >= 0.5) {
                 // More than half illuminated - draw circle minus dark crescent
                 val darkFraction = 1f - illuminatedFraction
-                path.addCircle(center.x, center.y, radius)
-
-                val darkPath = androidx.compose.ui.graphics.Path()
                 val xOffset = (darkFraction - 0.5f) * radius * 2f * (if (isWaxing) 1f else -1f)
-                darkPath.addOval(
-                    androidx.compose.ui.geometry.Rect(
-                        center.x - radius + xOffset,
-                        center.y - radius,
-                        center.x + radius + xOffset,
-                        center.y + radius
-                    )
-                )
-                
+
                 // This is simplified - in real implementation use proper path operations
                 drawCircle(
                     color = Color(0xFFFFD54F),
@@ -202,7 +189,7 @@ private fun MoonVisual(phase: Double, size: androidx.compose.ui.unit.Dp) {
             color = Color(0xFFFFD54F).copy(alpha = 0.1f),
             center = center,
             radius = radius * 1.1f,
-            style = androidx.compose.ui.graphics.drawscope.Stroke(strokeWidth = 4f)
+            style = androidx.compose.ui.graphics.drawscope.Stroke(4f)
         )
     }
 }

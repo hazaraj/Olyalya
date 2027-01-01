@@ -114,7 +114,7 @@ private fun KpGauge(kp: Double, stormLevel: StormLevel) {
                     startAngle = 135f,
                     sweepAngle = 270f,
                     useCenter = false,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(strokeWidth = strokeWidth),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(strokeWidth),
                     topLeft = center - androidx.compose.ui.geometry.Offset(radius, radius),
                     size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2)
                 )
@@ -126,7 +126,7 @@ private fun KpGauge(kp: Double, stormLevel: StormLevel) {
                     startAngle = 135f,
                     sweepAngle = 270f * progress,
                     useCenter = false,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(strokeWidth = strokeWidth),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(strokeWidth),
                     topLeft = center - androidx.compose.ui.geometry.Offset(radius, radius),
                     size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2)
                 )

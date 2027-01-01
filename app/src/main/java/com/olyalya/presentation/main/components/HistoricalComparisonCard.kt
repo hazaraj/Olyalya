@@ -81,7 +81,7 @@ fun HistoricalComparisonCard(
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 16.dp))
             
             if (historicalWeather != null && historicalWeather.hasData) {
-                ComparisonContent(currentWeather, historicalWeather, palette)
+                ComparisonContent(currentWeather, historicalWeather, palette, navController)
             } else {
                 NoDataContent(palette)
             }
@@ -93,7 +93,8 @@ fun HistoricalComparisonCard(
 private fun ComparisonContent(
     current: com.olyalya.data.model.CurrentWeatherUi,
     historical: HistoricalWeatherUi,
-    palette: com.olyalya.presentation.theme.WeatherPalette
+    palette: com.olyalya.presentation.theme.WeatherPalette,
+    navController: NavController
 ) {
     val tempDiff = current.temperature - (historical.avgTemp ?: current.temperature)
     

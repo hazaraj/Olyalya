@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.nativeCanvas
+import kotlin.math.max
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.olyalya.data.model.FiftyYearChartPoint
