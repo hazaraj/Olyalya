@@ -9,8 +9,8 @@ import com.olyalya.domain.usecase.GetHistoricalWeatherUseCase
 import com.olyalya.domain.usecase.GetMoonPhaseUseCase
 import com.olyalya.domain.usecase.GetSpaceWeatherUseCase
 import java.time.LocalDate
-import javax.inject.Assisted
-import javax.inject.AssistedInject
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 import kotlin.math.roundToInt
 
 @HiltWorker
