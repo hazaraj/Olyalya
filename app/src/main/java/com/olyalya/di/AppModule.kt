@@ -1,0 +1,245 @@
+package com.olyalya.di
+
+import com.olyalya.data.api.ForecastApi
+import com.olyalya.data.api.HistoryApi
+import com.olyalya.data.api.HolidayApi
+import com.olyalya.data.api.MeteostatApi
+import com.olyalya.data.api.MoonApi
+import com.olyalya.data.api.OpenWeatherApi
+import com.olyalya.data.api.SpaceWeatherApi
+import com.olyalya.data.local.HistoricalDataLoader
+import com.olyalya.data.local.WeatherDatabase
+import com.olyalya.data.repository.WeatherRepository
+import com.olyalya.data.repository.WeatherRepositoryImpl
+import com.olyalya.domain.usecase.GetCurrentWeatherUseCase
+import com.olyalya.domain.usecase.GetFiftyYearChartUseCase
+import com.olyalya.domain.usecase.GetForecastUseCase
+import com.olyalya.domain.usecase.GetHistoricalAnomaliesUseCase
+import com.olyalya.domain.usecase.GetHistoricalWeatherUseCase
+import com.olyalya.domain.usecase.GetHolidayUseCase
+import com.olyalya.domain.usecase.GetHistoryUseCase
+import com.olyalya.domain.usecase.GetMoonPhaseUseCase
+import com.olyalya.domain.usecase.GetSpaceWeatherUseCase
+import com.olyalya.domain.usecase.GetTemperatureTrendUseCase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.moshi.MoshiConverterFactory
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AppModule {
+
+    private const val BASE_URL_OPENWEATHER = "https://api.openweathermap.org/data/2.5/"
+    private const val BASE_URL_METEOSTAT = "https://meteostat.p.rapidapi.com/"
+    private const val BASE_URL_NOAA_SWPC = "https://services.swpc.noaa.gov/products/"
+    private const val BASE_URL_OPEN_METEO = "https://api.open-meteo.com/"
+    private const val BASE_URL_HISTORY = "https://history.muffinlabs.com/"
+    private const val BASE_URL_HOLIDAY = "https://date.nager.at/"
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(): OkHttpClient {
+        val logging = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+        return OkHttpClient.Builder()
+            .addInterceptor(logging)
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideOpenWeatherRetrofit(client: OkHttpClient): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL_OPENWEATHER)
+            .client(client)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideMeteostatRetrofit(client: OkHttpClient): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL_METEOSTAT)
+            .client(client)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideNoaaSwpcRetrofit(client: OkHttpClient): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL_NOAA_SWPC)
+            .client(client)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideOpenMeteoRetrofit(client: OkHttpClient): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL_OPEN_METEO)
+            .client(client)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideHistoryRetrofit(client: OkHttpClient): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL_HISTORY)
+            .client(client)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideHolidayRetrofit(client: OkHttpClient): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL_HOLIDAY)
+            .client(client)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideOpenWeatherApi(retrofit: Retrofit): OpenWeatherApi {
+        return retrofit.create(OpenWeatherApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideForecastApi(retrofit: Retrofit): ForecastApi {
+        return retrofit.create(ForecastApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideMeteostatApi(retrofit: Retrofit): MeteostatApi {
+        return retrofit.create(MeteostatApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSpaceWeatherApi(retrofit: Retrofit): SpaceWeatherApi {
+        return retrofit.create(SpaceWeatherApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideMoonApi(retrofit: Retrofit): MoonApi {
+        return retrofit.create(MoonApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideHistoryApi(retrofit: Retrofit): HistoryApi {
+        return retrofit.create(HistoryApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideHolidayApi(retrofit: Retrofit): HolidayApi {
+        return retrofit.create(HolidayApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideWeatherDatabase(@Suppress("UNUSED_PARAMETER") app: WeatherCompareApplication): WeatherDatabase {
+        return WeatherDatabase.getInstance(app)
+    }
+
+    @Provides
+    @Singleton
+    fun provideHistoricalDataLoader(): HistoricalDataLoader {
+        return HistoricalDataLoader()
+    }
+
+    @Provides
+    @Singleton
+    fun provideWeatherRepository(
+        openWeatherApi: OpenWeatherApi,
+        forecastApi: ForecastApi,
+        meteostatApi: MeteostatApi,
+        spaceWeatherApi: SpaceWeatherApi,
+        moonApi: MoonApi,
+        historyApi: HistoryApi,
+        holidayApi: HolidayApi,
+        historicalDataLoader: HistoricalDataLoader,
+        database: WeatherDatabase
+    ): WeatherRepository {
+        return WeatherRepositoryImpl(openWeatherApi, forecastApi, meteostatApi, spaceWeatherApi, moonApi, historyApi, holidayApi, historicalDataLoader, database)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetCurrentWeatherUseCase(repository: WeatherRepository): GetCurrentWeatherUseCase {
+        return GetCurrentWeatherUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetForecastUseCase(repository: WeatherRepository): GetForecastUseCase {
+        return GetForecastUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetHistoricalWeatherUseCase(repository: WeatherRepository): GetHistoricalWeatherUseCase {
+        return GetHistoricalWeatherUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetTemperatureTrendUseCase(repository: WeatherRepository): GetTemperatureTrendUseCase {
+        return GetTemperatureTrendUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetSpaceWeatherUseCase(repository: WeatherRepository): GetSpaceWeatherUseCase {
+        return GetSpaceWeatherUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetMoonPhaseUseCase(repository: WeatherRepository): GetMoonPhaseUseCase {
+        return GetMoonPhaseUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetHistoryUseCase(repository: WeatherRepository): GetHistoryUseCase {
+        return GetHistoryUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetHolidayUseCase(repository: WeatherRepository): GetHolidayUseCase {
+        return GetHolidayUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetFiftyYearChartUseCase(repository: WeatherRepository): GetFiftyYearChartUseCase {
+        return GetFiftyYearChartUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetHistoricalAnomaliesUseCase(repository: WeatherRepository): GetHistoricalAnomaliesUseCase {
+        return GetHistoricalAnomaliesUseCase(repository)
+    }
+}

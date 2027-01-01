@@ -1,0 +1,43 @@
+# Gradle
+.gradle/
+build/
+*/build/
+*/build/
+!gradle-wrapper.jar
+
+# Local configuration
+local.properties
+*.keystore
+!/gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# APK artifacts
+*.apk
+*.ap_
+*.aab
+
+# Generated
+generated/
+out/
+*.log
+
+# Kotlin
+*.kt.metadata
+
+# WorkManager
+*.worker*
+
+# Firebase
+google-services.json

@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Olyalya</string>
+    <string name="openweather_api_key">YOUR_OPENWEATHER_API_KEY</string>
+</resources>

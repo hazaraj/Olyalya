@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Deep space background circle -->
+    <path
+        android:fillColor="#0D0D1A"
+        android:pathData="M54,54m-52,0a52,52 0,1 1,104 0a52,52 0,1 1,-104 0" />
+
+    <!-- Sun gradient (gold) - right side -->
+    <path
+        android:fillType="evenOdd"
+        android:pathData="M54,54m-40,0a40,40 0,1 1,80 0a40,40 0,1 1,-80 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="sweep"
+                android:centerX="54"
+                android:centerY="54"
+                android:startColor="#FFD54F"
+                android:endColor="#FFA726"
+                android:tileMode="clamp" />
+        </aapt:attr>
+    </path>
+
+    <!-- Moon crescent (silver) - left side overlay -->
+    <path
+        android:fillColor="#E1F5FE"
+        android:pathData="M34,54c0,15.5 12.5,28 28,28s28,-12.5 28,-28S77.5,26 62,26s-28,12.5 -28,28z" />
+
+    <!-- Cosmic blue accent ring (history orbit) -->
+    <path
+        android:strokeColor="#1E88E5"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M54,54m-46,0a46,46 0,1 1,92 0a46,46 0,1 1,-92 0" />
+
+    <!-- Sun rays (8 rays) -->
+    <group android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#FFD54F"
+            android:pathData="M54,10 L50,22 L58,22 Z" />
+        <path
+            android:fillColor="#FFD54F"
+            android:pathData="M54,10 L50,22 L58,22 Z"
+            android:transform="rotate(45)" />
+        <path
+            android:fillColor="#FFD54F"
+            android:pathData="M54,10 L50,22 L58,22 Z"
+            android:transform="rotate(90)" />
+        <path
+            android:fillColor="#FFD54F"
+            android:pathData="M54,10 L50,22 L58,22 Z"
+            android:transform="rotate(135)" />
+        <path
+            android:fillColor="#FFD54F"
+            android:pathData="M54,10 L50,22 L58,22 Z"
+            android:transform="rotate(180)" />
+        <path
+            android:fillColor="#FFD54F"
+            android:pathData="M54,10 L50,22 L58,22 Z"
+            android:transform="rotate(225)" />
+        <path
+            android:fillColor="#FFD54F"
+            android:pathData="M54,10 L50,22 L58,22 Z"
+            android:transform="rotate(270)" />
+        <path
+            android:fillColor="#FFD54F"
+            android:pathData="M54,10 L50,22 L58,22 Z"
+            android:transform="rotate(315)" />
+    </group>
+
+    <!-- Central dot (observation point) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,54m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+
+</vector>
