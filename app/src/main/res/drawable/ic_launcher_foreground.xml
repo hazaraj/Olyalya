@@ -43,34 +43,41 @@
         <path
             android:fillColor="#FFD54F"
             android:pathData="M54,10 L50,22 L58,22 Z" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="45">
         <path
             android:fillColor="#FFD54F"
-            android:pathData="M54,10 L50,22 L58,22 Z"
-            android:transform="rotate(45)" />
+            android:pathData="M54,10 L50,22 L58,22 Z" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="90">
         <path
             android:fillColor="#FFD54F"
-            android:pathData="M54,10 L50,22 L58,22 Z"
-            android:transform="rotate(90)" />
+            android:pathData="M54,10 L50,22 L58,22 Z" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="135">
         <path
             android:fillColor="#FFD54F"
-            android:pathData="M54,10 L50,22 L58,22 Z"
-            android:transform="rotate(135)" />
+            android:pathData="M54,10 L50,22 L58,22 Z" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="180">
         <path
             android:fillColor="#FFD54F"
-            android:pathData="M54,10 L50,22 L58,22 Z"
-            android:transform="rotate(180)" />
+            android:pathData="M54,10 L50,22 L58,22 Z" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="225">
         <path
             android:fillColor="#FFD54F"
-            android:pathData="M54,10 L50,22 L58,22 Z"
-            android:transform="rotate(225)" />
+            android:pathData="M54,10 L50,22 L58,22 Z" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="270">
         <path
             android:fillColor="#FFD54F"
-            android:pathData="M54,10 L50,22 L58,22 Z"
-            android:transform="rotate(270)" />
+            android:pathData="M54,10 L50,22 L58,22 Z" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="315">
         <path
             android:fillColor="#FFD54F"
-            android:pathData="M54,10 L50,22 L58,22 Z"
-            android:transform="rotate(315)" />
+            android:pathData="M54,10 L50,22 L58,22 Z" />
     </group>
 
     <!-- Central dot (observation point) -->
