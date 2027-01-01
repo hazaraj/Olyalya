@@ -67,11 +67,10 @@ data class ChartUiState(
     val selectedRange: ChartRange = ChartRange.LAST_30_DAYS
 )
 
-enum class ChartRange {
+enum class ChartRange(private val displayName: String) {
     LAST_7_DAYS("7 дней"),
     LAST_30_DAYS("30 дней"),
-    LAST_YEAR("Год")
-    
-    private val displayName: String
+    LAST_YEAR("Год");
+
     override fun toString(): String = displayName
 }

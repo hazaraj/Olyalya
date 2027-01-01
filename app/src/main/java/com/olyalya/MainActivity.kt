@@ -26,8 +26,8 @@ class MainActivity : ComponentActivity() {
     private fun enableEdgeToEdge() {
         window.setStatusBarColor(android.graphics.Color.TRANSPARENT)
         window.setNavigationBarColor(android.graphics.Color.TRANSPARENT)
-        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            or android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-            or android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
     }
 }

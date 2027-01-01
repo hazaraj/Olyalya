@@ -64,9 +64,9 @@ fun OlyalyaTheme(
     context: Context,
     content: @Composable () -> Unit
 ) {
-    val darkTheme = androidx.compose.ui.platform.LocalConfiguration.current.uiMode
-        .and(android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-        == android.content.res.Configuration.UI_MODE_NIGHT_YES
+    val uiMode = androidx.compose.ui.platform.LocalConfiguration.current.uiMode
+    val darkTheme = (uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
     
     OlyalyaTheme(darkTheme = darkTheme, content = content)
 }
