@@ -9,13 +9,14 @@ import com.olyalya.domain.usecase.GetHistoricalWeatherUseCase
 import com.olyalya.domain.usecase.GetMoonPhaseUseCase
 import com.olyalya.domain.usecase.GetSpaceWeatherUseCase
 import java.time.LocalDate
-import javax.inject.Inject
+import javax.inject.Assisted
+import javax.inject.AssistedInject
 import kotlin.math.roundToInt
 
 @HiltWorker
-class WidgetUpdateWorker @Inject constructor(
-    context: Context,
-    params: WorkerParameters,
+class WidgetUpdateWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
     private val getCurrentWeatherUseCase: GetCurrentWeatherUseCase,
     private val getHistoricalWeatherUseCase: GetHistoricalWeatherUseCase,
     private val getSpaceWeatherUseCase: GetSpaceWeatherUseCase,

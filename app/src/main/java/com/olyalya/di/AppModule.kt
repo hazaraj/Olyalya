@@ -157,7 +157,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideWeatherDatabase(@Suppress("UNUSED_PARAMETER") app: WeatherCompareApplication): WeatherDatabase {
+    fun provideWeatherDatabase(@Suppress("UNUSED_PARAMETER") app: OlyalyaApplication): WeatherDatabase {
         return WeatherDatabase.getInstance(app)
     }
 
