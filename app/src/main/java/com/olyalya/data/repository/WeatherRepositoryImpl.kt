@@ -171,6 +171,7 @@ class WeatherRepositoryImpl @Inject constructor(
                 .filter { it.issuedAt.isAfter(now.minusHours(48)) }
                 .filter { it.severity != com.olyalya.data.model.AlertSeverity.INFO }
                 .sortedByDescending { it.issuedAt.toEpochSecond() }
+                .distinctBy { it.productId }
             
             // Solar wind data (mock for now - NOAA doesn't provide simple JSON)
             val solarWind = com.olyalya.data.model.SolarWindData(
@@ -185,7 +186,7 @@ class WeatherRepositoryImpl @Inject constructor(
                 currentKp = currentKp,
                 currentStormLevel = currentStormLevel,
                 kpHistory = kpObserved.sortedByDescending { it.dateTime.toEpochSecond() }.take(56), // 7 days * 8 readings
-                kpForecast = kpForecast.take(24), // 3 days * 8 readings
+                kpForecast = kpForecast.filter { it.isForecast }.ifEmpty { kpForecast }.take(24), // только предсказанные дни
                 activeAlerts = activeAlerts,
                 solarWind = solarWind
             )
@@ -575,8 +576,8 @@ class WeatherRepositoryImpl @Inject constructor(
             pressure = (c?.surfacePressure ?: 0.0).roundToInt(),
             windSpeed = c?.windSpeed ?: 0.0,
             windDirection = c?.windDirection ?: 0,
-            sunrise = daily?.sunrise?.firstOrNull()?.let { parseLocalMillis(it, zone) } ?: 0L,
-            sunset = daily?.sunset?.firstOrNull()?.let { parseLocalMillis(it, zone) } ?: 0L,
+            sunrise = daily?.sunrise?.firstOrNull()?.let { parseLocalMillis(it, zone) / 1000L } ?: 0L,
+            sunset = daily?.sunset?.firstOrNull()?.let { parseLocalMillis(it, zone) / 1000L } ?: 0L,
             lastUpdated = System.currentTimeMillis()
         )
     }

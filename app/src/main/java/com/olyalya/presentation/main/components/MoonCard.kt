@@ -3,6 +3,7 @@ package com.olyalya.presentation.main.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
@@ -53,7 +56,10 @@ fun MoonCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                ) {
                     Text(text = moonState.currentPhase.phaseIcon, fontSize = 32.sp)
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = 12.dp))
                     Column {
@@ -63,8 +69,8 @@ fun MoonCard(
                 }
                 
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(text = "${moonState.currentPhase.illumination}%", style = WeatherTypography.HeadlineMedium.copy(color = Color(0xFFFFD54F), fontWeight = FontWeight.Bold))
-                    Text(text = "освещённости", style = WeatherTypography.Caption, color = palette.onSurface.copy(alpha = 0.5f))
+                    Text(text = "${moonState.currentPhase.illumination}%", style = WeatherTypography.HeadlineMedium.copy(color = Color(0xFFFFD54F), fontWeight = FontWeight.Bold), maxLines = 1)
+                    Text(text = "освещённости", style = WeatherTypography.Caption, color = palette.onSurface.copy(alpha = 0.5f), maxLines = 1, softWrap = false)
                 }
             }
             
@@ -111,11 +117,13 @@ fun MoonCard(
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
             
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 moonState.next7Days.forEach { phase ->
-                    MoonPhaseSmallItem(phase = phase, modifier = Modifier.weight(1f))
+                    MoonPhaseSmallItem(phase = phase, modifier = Modifier.width(72.dp))
                 }
             }
         }
@@ -225,6 +233,24 @@ private fun MoonPhaseSmallItem(phase: MoonPhaseData, modifier: Modifier = Modifi
         Text(text = phase.phaseIcon, fontSize = 28.sp)
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 4.dp))
         Text(text = "${phase.illumination}%", style = WeatherTypography.Caption.copy(color = Color(0xFFFFD54F)), fontWeight = FontWeight.Medium)
-        Text(text = phase.phaseName, style = WeatherTypography.Caption, color = Color.White.copy(alpha = 0.6f))
+        Text(
+            text = shortPhaseName(phase.phase),
+            style = WeatherTypography.Caption.copy(fontSize = 11.sp, lineHeight = 13.sp),
+            color = Color.White.copy(alpha = 0.6f),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 1,
+            softWrap = false
+        )
     }
+}
+
+private fun shortPhaseName(phase: Double): String = when {
+    phase < 0.03 || phase > 0.97 -> "Новая"
+    phase < 0.22 -> "Раст."
+    phase < 0.28 -> "1-я ч."
+    phase < 0.47 -> "Раст."
+    phase < 0.53 -> "Полн."
+    phase < 0.72 -> "Убыв."
+    phase < 0.78 -> "Посл. ч."
+    else -> "Убыв."
 }

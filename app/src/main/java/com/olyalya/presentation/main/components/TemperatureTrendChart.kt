@@ -57,33 +57,30 @@ fun TemperatureTrendChart(
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             // Header with range selector
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "Тренд температуры",
                     style = WeatherTypography.TitleLarge,
                     color = palette.onSurface,
                     fontWeight = FontWeight.Bold
                 )
-                
-                // Range selector
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ChartRange.values().forEach { range ->
                         val isSelected = range == selectedRange
                         androidx.compose.material3.TextButton(
                             onClick = { onRangeChange(range) },
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                            modifier = Modifier.weight(1f),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 4.dp),
                             colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
                                 contentColor = if (isSelected) palette.onPrimary else palette.onSurface.copy(alpha = 0.7f),
                                 containerColor = if (isSelected) palette.primary else Color.Transparent
                             )
                         ) {
-                            Text(text = range.toString(), style = WeatherTypography.LabelLarge)
+                            Text(text = range.toString(), style = WeatherTypography.LabelLarge, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -118,13 +115,11 @@ fun TemperatureTrendChart(
             // Legend
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 LegendItem(color = Color(0xFFE53935), label = "Текущий год", palette = palette)
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = 24.dp))
                 LegendItem(color = Color(0xFF1E88E5), label = "1975 год", palette = palette)
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = 24.dp))
                 LegendItem(color = Color(0xFF43A047), label = "Климат. норма", palette = palette)
             }
         }
@@ -229,15 +224,20 @@ data class ChartDataset(
 @Composable
 private fun LegendItem(color: Color, label: String, palette: com.olyalya.presentation.theme.WeatherPalette) {
     Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(horizontal = 8.dp)
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(12.dp)
+                .size(10.dp)
                 .background(color, androidx.compose.foundation.shape.CircleShape)
         )
-        androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = 6.dp))
-        Text(text = label, style = WeatherTypography.Caption, color = palette.onSurface.copy(alpha = 0.7f))
+        androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = 4.dp))
+        Text(
+            text = label,
+            style = WeatherTypography.Caption.copy(fontSize = 10.sp),
+            color = palette.onSurface.copy(alpha = 0.7f),
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }

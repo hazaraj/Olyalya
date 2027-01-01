@@ -177,7 +177,8 @@ private fun HistoryEventItem(
         Text(
             text = event.displayText,
             style = WeatherTypography.BodyMedium,
-            color = palette.onSurface.copy(alpha = 0.9f)
+            color = palette.onSurface.copy(alpha = 0.9f),
+            modifier = Modifier.weight(1f)
         )
     }
 }

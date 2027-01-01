@@ -69,12 +69,16 @@ fun HistoricalComparisonCard(
                     text = "Сравнение с 1975 годом",
                     style = WeatherTypography.TitleLarge,
                     color = palette.onSurface,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
                 )
                 Text(
                     text = historicalWeather?.date?.formatRussian() ?: "—",
                     style = WeatherTypography.Caption,
-                    color = palette.onSurface.copy(alpha = 0.5f)
+                    color = palette.onSurface.copy(alpha = 0.5f),
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(start = 8.dp)
                 )
             }
             
@@ -257,8 +261,13 @@ private fun ComparisonColumn(
                 fontWeight = FontWeight.Bold
             )
         )
-        androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 4.dp))
-        Text(text = subtitle, style = WeatherTypography.BodyMedium, color = palette.onSurface.copy(alpha = 0.5f))
+        Spacer(modifier = Modifier.padding(top = 4.dp))
+        Text(
+            text = subtitle,
+            style = WeatherTypography.BodyMedium,
+            color = palette.onSurface.copy(alpha = 0.5f),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
     }
 }
 
@@ -273,15 +282,29 @@ private fun MetricComparison(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .padding(vertical = 8.dp)
+            .padding(vertical = 8.dp, horizontal = 2.dp)
     ) {
-        Text(text = label, style = WeatherTypography.Caption, color = palette.onSurface.copy(alpha = 0.5f))
-        androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 4.dp))
-        Row(horizontalArrangement = Arrangement.Center) {
-            Text(text = current, style = WeatherTypography.LabelLarge, color = palette.onSurface)
-            Text(text = " / ", style = WeatherTypography.LabelLarge, color = palette.onSurface.copy(alpha = 0.3f))
-            Text(text = historical, style = WeatherTypography.LabelLarge, color = palette.onSurface.copy(alpha = 0.7f))
-        }
+        Text(
+            text = label,
+            style = WeatherTypography.Caption,
+            color = palette.onSurface.copy(alpha = 0.5f),
+            maxLines = 1
+        )
+        Spacer(modifier = Modifier.padding(top = 4.dp))
+        Text(
+            text = current,
+            style = WeatherTypography.LabelLarge.copy(fontSize = 13.sp, lineHeight = 16.sp),
+            color = palette.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 2
+        )
+        Text(
+            text = historical,
+            style = WeatherTypography.Caption,
+            color = palette.onSurface.copy(alpha = 0.7f),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 2
+        )
     }
 }
 

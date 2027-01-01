@@ -3,6 +3,7 @@ package com.olyalya.presentation.main.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,7 +71,9 @@ fun ForecastCard(
             
             // Horizontal scroll for days
             androidx.compose.foundation.layout.Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 forecast.forEach { entry ->
@@ -130,7 +134,13 @@ private fun ForecastDayItem(entry: ForecastEntry, palette: com.olyalya.presentat
         
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
         
-        Text(text = description, style = WeatherTypography.BodySmall, color = palette.onSurface.copy(alpha = 0.7f))
+        Text(
+            text = description,
+            style = WeatherTypography.BodySmall,
+            color = palette.onSurface.copy(alpha = 0.7f),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 2
+        )
         
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
         

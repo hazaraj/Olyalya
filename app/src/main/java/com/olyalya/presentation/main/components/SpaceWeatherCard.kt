@@ -58,11 +58,15 @@ fun SpaceWeatherCard(
                     text = "☄️ Космическая погода",
                     style = WeatherTypography.TitleLarge,
                     color = Color.White,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
                 )
                 Text(
                     text = spaceWeather.currentStormLevel.label,
-                    style = WeatherTypography.LabelLarge.copy(color = spaceWeather.currentStormLevel.color)
+                    style = WeatherTypography.LabelLarge.copy(color = spaceWeather.currentStormLevel.color),
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(start = 8.dp)
                 )
             }
             
@@ -103,10 +107,10 @@ private fun KpGauge(kp: Double, stormLevel: StormLevel) {
                 .padding(top = 8.dp)
         ) {
             // Background circle
-            androidx.compose.foundation.Canvas(modifier = Modifier.size(120.dp)) {
+            androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
                 val center = androidx.compose.ui.geometry.Offset(this.size.width / 2f, this.size.height / 2f)
-                val radius = 50f
-                val strokeWidth = 12f
+                val strokeWidth = this.size.minDimension * 0.07f
+                val radius = this.size.minDimension / 2f - strokeWidth
                 
                 // Background track
                 drawArc(
@@ -152,7 +156,8 @@ private fun KpGauge(kp: Double, stormLevel: StormLevel) {
         Text(
             text = stormLevel.description,
             style = WeatherTypography.BodyMedium,
-            color = stormLevel.color
+            color = stormLevel.color,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
 }
@@ -228,8 +233,10 @@ private fun KpForecastSection(forecast: List<KpForecastEntry>) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Group by day and show max Kp per day
-            forecast.groupBy { it.date }.entries.sortedBy { it.key }.take(3).forEach { (date, entries) ->
+            // Group by day and show max Kp per day (только предсказанные дни)
+            val predicted = forecast.filter { it.isForecast }
+            val source = if (predicted.isNotEmpty()) predicted else forecast
+            source.groupBy { it.date }.entries.sortedBy { it.key }.take(3).forEach { (date, entries) ->
                 val maxKp = entries.maxByOrNull { it.kp }?.kp ?: 0.0
                 val maxStormLevel = entries.maxByOrNull { it.kp }?.stormLevel ?: com.olyalya.data.model.StormLevel.QUIET
                 val isForecast = entries.any { it.isForecast }
@@ -285,7 +292,10 @@ private fun ForecastDayItem(
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 2.dp))
         Text(
             text = stormLevel.label,
-            style = WeatherTypography.Caption.copy(color = stormLevel.color)
+            style = WeatherTypography.Caption.copy(fontSize = 11.sp),
+            color = stormLevel.color,
+            maxLines = 1,
+            softWrap = false
         )
         if (isForecast) {
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 4.dp))
@@ -325,7 +335,20 @@ private fun SolarWindItem(label: String, value: String, icon: String, modifier: 
     ) {
         Text(text = icon, fontSize = 24.sp)
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 4.dp))
-        Text(text = label, style = WeatherTypography.Caption, color = Color.White.copy(alpha = 0.5f))
-        Text(text = value, style = WeatherTypography.LabelLarge, color = Color.White, fontWeight = FontWeight.Medium)
+        Text(
+            text = label,
+            style = WeatherTypography.Caption.copy(fontSize = 11.sp),
+            color = Color.White.copy(alpha = 0.5f),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 1
+        )
+        Text(
+            text = value,
+            style = WeatherTypography.LabelLarge.copy(fontSize = 12.sp, lineHeight = 16.sp),
+            color = Color.White,
+            fontWeight = FontWeight.Medium,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 2
+        )
     }
 }
