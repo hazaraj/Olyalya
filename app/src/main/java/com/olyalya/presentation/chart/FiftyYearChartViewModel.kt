@@ -10,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -29,8 +30,8 @@ class FiftyYearChartViewModel @Inject constructor(
         currentMonth = month
         currentDay = dayOfMonth
         viewModelScope.launch {
-            val chartDeferred = kotlinx.coroutines.async { getFiftyYearChartUseCase(month, dayOfMonth) }
-            val anomaliesDeferred = kotlinx.coroutines.async { getHistoricalAnomaliesUseCase(LocalDate.of(2024, month, dayOfMonth)) }
+            val chartDeferred = async { getFiftyYearChartUseCase(month, dayOfMonth) }
+            val anomaliesDeferred = async { getHistoricalAnomaliesUseCase(LocalDate.of(2024, month, dayOfMonth)) }
             
             val chartResult = chartDeferred.await()
             val anomaliesResult = anomaliesDeferred.await()

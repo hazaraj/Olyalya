@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -70,16 +71,16 @@ class MainViewModel @Inject constructor(
             _uiState.value = WeatherUiState.Loading("Загружаем данные...")
             
             // Load all data in parallel
-            val currentDeferred = kotlinx.coroutines.async { getCurrentWeatherUseCase(forceRefresh) }
-            val forecastDeferred = kotlinx.coroutines.async { getForecastUseCase() }
-            val spaceWeatherDeferred = kotlinx.coroutines.async { getSpaceWeatherUseCase() }
-            val moonDeferred = kotlinx.coroutines.async { getMoonPhaseUseCase() }
-            val historyDeferred = kotlinx.coroutines.async { getHistoryUseCase() }
-            val holidayDeferred = kotlinx.coroutines.async { getHolidayUseCase() }
-            val historicalDeferred = kotlinx.coroutines.async { 
+            val currentDeferred = async { getCurrentWeatherUseCase(forceRefresh) }
+            val forecastDeferred = async { getForecastUseCase() }
+            val spaceWeatherDeferred = async { getSpaceWeatherUseCase() }
+            val moonDeferred = async { getMoonPhaseUseCase() }
+            val historyDeferred = async { getHistoryUseCase() }
+            val holidayDeferred = async { getHolidayUseCase() }
+            val historicalDeferred = async { 
                 getHistoricalWeatherUseCase(LocalDate.now()) 
             }
-            val trendDeferred = kotlinx.coroutines.async { getTemperatureTrendUseCase(30) }
+            val trendDeferred = async { getTemperatureTrendUseCase(30) }
             
             val currentResult = currentDeferred.await()
             val forecastResult = forecastDeferred.await()

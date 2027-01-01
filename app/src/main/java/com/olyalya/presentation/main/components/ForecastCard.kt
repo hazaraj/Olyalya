@@ -24,9 +24,9 @@ import com.olyalya.data.model.ForecastEntry
 import com.olyalya.data.model.WeatherCondition
 import com.olyalya.presentation.theme.WeatherColors
 import com.olyalya.presentation.theme.WeatherTypography
-import com.olyalya.util.DateExtensions.formatShort
-import com.olyalya.util.TemperatureExtensions.formatTemp
-import com.olyalya.util.WindExtensions.formatWindDirection
+import com.olyalya.util.formatShort
+import com.olyalya.util.formatTemp
+import com.olyalya.util.formatWindDirection
 import coil3.compose.AsyncImage
 
 @Composable

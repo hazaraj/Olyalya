@@ -24,7 +24,7 @@ import com.olyalya.data.model.MoonPhaseData
 import com.olyalya.data.model.MoonUiState
 import com.olyalya.presentation.theme.WeatherColors
 import com.olyalya.presentation.theme.WeatherTypography
-import com.olyalya.util.DateExtensions.formatTime
+import com.olyalya.util.formatTime
 
 @Composable
 fun MoonCard(

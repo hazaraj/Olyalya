@@ -25,7 +25,7 @@ import com.olyalya.data.model.SpaceWeatherUiState
 import com.olyalya.data.model.StormLevel
 import com.olyalya.presentation.theme.WeatherColors
 import com.olyalya.presentation.theme.WeatherTypography
-import com.olyalya.util.TemperatureExtensions.formatTemp
+import com.olyalya.util.formatTemp
 
 @Composable
 fun SpaceWeatherCard(

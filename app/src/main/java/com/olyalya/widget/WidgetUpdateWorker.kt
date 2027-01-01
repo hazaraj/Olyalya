@@ -1,21 +1,18 @@
 package com.olyalya.widget
 
 import android.content.Context
+import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.olyalya.data.model.CurrentWeatherUi
-import com.olyalya.data.model.HistoricalWeatherUi
-import com.olyalya.data.model.MoonPhaseData
-import com.olyalya.data.model.SpaceWeatherUiState
 import com.olyalya.domain.usecase.GetCurrentWeatherUseCase
 import com.olyalya.domain.usecase.GetHistoricalWeatherUseCase
 import com.olyalya.domain.usecase.GetMoonPhaseUseCase
 import com.olyalya.domain.usecase.GetSpaceWeatherUseCase
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
+@HiltWorker
 class WidgetUpdateWorker @Inject constructor(
     context: Context,
     params: WorkerParameters,
@@ -24,35 +21,27 @@ class WidgetUpdateWorker @Inject constructor(
     private val getSpaceWeatherUseCase: GetSpaceWeatherUseCase,
     private val getMoonPhaseUseCase: GetMoonPhaseUseCase
 ) : CoroutineWorker(context, params) {
-    
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        try {
-            // Fetch all data in parallel
-            val currentDeferred = kotlinx.coroutines.async { getCurrentWeatherUseCase(true) }
-            val historicalDeferred = kotlinx.coroutines.async { getHistoricalWeatherUseCase(LocalDate.now()) }
-            val spaceWeatherDeferred = kotlinx.coroutines.async { getSpaceWeatherUseCase() }
-            val moonDeferred = kotlinx.coroutines.async { getMoonPhaseUseCase() }
-            
-            val currentResult = currentDeferred.await()
-            val historicalResult = historicalDeferred.await()
-            val spaceWeatherResult = spaceWeatherDeferred.await()
-            val moonResult = moonDeferred.await()
-            
-            val widgetState = WidgetWeatherState(
-                current = if (currentResult is Result.Success) currentResult.value else null,
-                historical = if (historicalResult is Result.Success) historicalResult.value else null,
-                spaceWeather = if (spaceWeatherResult is Result.Success) spaceWeatherResult.value else null,
-                moonPhase = if (moonResult is Result.Success) moonResult.value else null,
-                lastUpdated = System.currentTimeMillis()
-            )
-            
-            // Update widget
-            WeatherWidget.updateWidget(applicationContext, widgetState)
-            
-            Result.success()
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Result.retry()
-        }
+
+    override suspend fun doWork(): Result {
+        val current = getCurrentWeatherUseCase(forceRefresh = true).getOrNull()
+        val historical = getHistoricalWeatherUseCase(LocalDate.now()).getOrNull()
+        val spaceWeather = getSpaceWeatherUseCase().getOrNull()
+        val moon = getMoonPhaseUseCase().getOrNull()?.currentPhase
+
+        WidgetWeatherState(
+            temperature = current?.temperature?.roundToInt(),
+            conditionDescription = current?.conditionDescription.orEmpty(),
+            diffFrom1975 = current?.temperature?.let { temp -> historical?.avgTemp?.let { temp - it } },
+            kp = spaceWeather?.currentKp ?: 0.0,
+            stormLabel = spaceWeather?.currentStormLevel?.label ?: "—",
+            stormColor = spaceWeather?.currentStormLevel?.color?.toArgb() ?: 0xFF43A047.toInt(),
+            moonIcon = moon?.phaseIcon.orEmpty(),
+            moonPhaseName = moon?.phaseName.orEmpty(),
+            illumination = moon?.illumination ?: 0,
+            lastUpdated = System.currentTimeMillis()
+        ).let { WidgetWeatherState.save(applicationContext, it) }
+
+        WeatherWidget().updateAll(applicationContext)
+        return Result.success()
     }
 }

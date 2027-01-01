@@ -28,9 +28,9 @@ import com.olyalya.data.model.HistoricalWeatherUi
 import com.olyalya.data.model.WeatherCondition
 import com.olyalya.presentation.theme.WeatherColors
 import com.olyalya.presentation.theme.WeatherTypography
-import com.olyalya.util.DateExtensions.formatDateRussian
-import com.olyalya.util.TemperatureExtensions.formatTemp
-import com.olyalya.util.TemperatureExtensions.formatTempDiff
+import com.olyalya.util.formatRussian
+import com.olyalya.util.formatTemp
+import com.olyalya.util.formatTempDiff
 
 @Composable
 fun HistoricalComparisonCard(
@@ -71,7 +71,7 @@ fun HistoricalComparisonCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = historicalWeather?.date?.let { formatDateRussian(it) } ?: "—",
+                    text = historicalWeather?.date?.formatRussian() ?: "—",
                     style = WeatherTypography.Caption,
                     color = palette.onSurface.copy(alpha = 0.5f)
                 )

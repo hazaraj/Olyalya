@@ -53,7 +53,7 @@ fun OlyalyaTheme(
     
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = WeatherTypography,
+        typography = WeatherTypographySet,
         shapes = WeatherShapes,
         content = content
     )

@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
@@ -188,9 +189,9 @@ class WeatherRepositoryImpl @Inject constructor(
     override suspend fun getSpaceWeather(): Result<SpaceWeatherUiState> = withContext(Dispatchers.IO) {
         try {
             // Fetch all space weather data in parallel
-            val kpObservedDeferred = kotlinx.coroutines.async { spaceWeatherApi.getKpIndexObserved() }
-            val kpForecastDeferred = kotlinx.coroutines.async { spaceWeatherApi.getKpIndexForecast() }
-            val alertsDeferred = kotlinx.coroutines.async { spaceWeatherApi.getSpaceWeatherAlerts() }
+            val kpObservedDeferred = async { spaceWeatherApi.getKpIndexObserved() }
+            val kpForecastDeferred = async { spaceWeatherApi.getKpIndexForecast() }
+            val alertsDeferred = async { spaceWeatherApi.getSpaceWeatherAlerts() }
             
             val kpObserved = kpObservedDeferred.await()
             val kpForecast = kpForecastDeferred.await()
@@ -308,12 +309,12 @@ class WeatherRepositoryImpl @Inject constructor(
             
             // Get holidays from Russia and major countries
             val currentYear = today.year
-            val ruHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "RU") }
-            val usHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "US") }
-            val cnHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "CN") }
-            val deHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "DE") }
-            val frHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "FR") }
-            val gbHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "GB") }
+            val ruHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "RU") }
+            val usHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "US") }
+            val cnHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "CN") }
+            val deHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "DE") }
+            val frHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "FR") }
+            val gbHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "GB") }
             
             val allHolidays = mutableListOf<com.olyalya.data.model.Holiday>()
             allHolidays.addAll(ruHolidaysDeferred.await())
@@ -351,16 +352,16 @@ class WeatherRepositoryImpl @Inject constructor(
             val today = LocalDate.now()
             val currentYear = today.year
             
-            val ruHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "RU") }
-            val usHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "US") }
-            val cnHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "CN") }
-            val deHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "DE") }
-            val frHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "FR") }
-            val gbHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "GB") }
-            val inHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "IN") }
-            val brHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "BR") }
-            val jpHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "JP") }
-            val auHolidaysDeferred = kotlinx.coroutines.async { holidayApi.getHolidays(currentYear, "AU") }
+            val ruHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "RU") }
+            val usHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "US") }
+            val cnHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "CN") }
+            val deHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "DE") }
+            val frHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "FR") }
+            val gbHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "GB") }
+            val inHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "IN") }
+            val brHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "BR") }
+            val jpHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "JP") }
+            val auHolidaysDeferred = async { holidayApi.getHolidays(currentYear, "AU") }
             
             val allHolidays = mutableListOf<com.olyalya.data.model.Holiday>()
             allHolidays.addAll(ruHolidaysDeferred.await())

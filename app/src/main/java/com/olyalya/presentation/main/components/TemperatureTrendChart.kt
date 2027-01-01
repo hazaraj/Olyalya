@@ -22,7 +22,7 @@ import com.olyalya.data.model.TemperatureTrendPoint
 import com.olyalya.data.model.WeatherCondition
 import com.olyalya.presentation.theme.WeatherColors
 import com.olyalya.presentation.theme.WeatherTypography
-import com.olyalya.util.DateExtensions.formatShortDate
+import com.olyalya.util.formatShort
 
 @Composable
 fun TemperatureTrendChart(

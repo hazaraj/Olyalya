@@ -2,272 +2,264 @@ package com.olyalya.widget
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceComposable
+import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Arrangement
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
-import androidx.glance.layout.size
-import androidx.glance.layout.spacer
-import androidx.glance.text.ColorProvider
-import androidx.glance.text.font.FontWeight
+import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
-import androidx.glance.unit.dp
-import androidx.glance.unit.sp
-import com.olyalya.data.model.CurrentWeatherUi
-import com.olyalya.data.model.HistoricalWeatherUi
-import com.olyalya.data.model.MoonPhaseData
-import com.olyalya.data.model.SpaceWeatherUiState
-import com.olyalya.data.model.StormLevel
-import com.olyalya.util.TemperatureExtensions.formatTemp
-import java.time.LocalDate
+import androidx.glance.unit.ColorProvider
+import com.olyalya.MainActivity
+import kotlin.math.roundToInt
 
-// Data class for widget state
+private const val PREFS_NAME = "widget_data"
+private const val STALE_AFTER_MS = 60 * 60 * 1000L
+
+/** Flat snapshot of what the widget shows, persisted between worker runs. */
 data class WidgetWeatherState(
-    val current: CurrentWeatherUi?,
-    val historical: HistoricalWeatherUi?,
-    val spaceWeather: SpaceWeatherUiState?,
-    val moonPhase: MoonPhaseData?,
-    val lastUpdated: Long = System.currentTimeMillis()
+    val temperature: Int? = null,
+    val conditionDescription: String = "",
+    val diffFrom1975: Double? = null,
+    val kp: Double = 0.0,
+    val stormLabel: String = "—",
+    val stormColor: Int = 0xFF43A047.toInt(),
+    val moonIcon: String = "",
+    val moonPhaseName: String = "",
+    val illumination: Int = 0,
+    val lastUpdated: Long = 0L
 ) {
     val isStale: Boolean
-        get() = System.currentTimeMillis() - lastUpdated > 60 * 60 * 1000 // 1 hour
+        get() = lastUpdated == 0L || System.currentTimeMillis() - lastUpdated > STALE_AFTER_MS
+
+    companion object {
+        fun save(context: Context, state: WidgetWeatherState) {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                .putInt("temperature", state.temperature ?: -999)
+                .putString("condition", state.conditionDescription)
+                .putString("diff", state.diffFrom1975?.toString())
+                .putString("kp", state.kp.toString())
+                .putString("storm_label", state.stormLabel)
+                .putInt("storm_color", state.stormColor)
+                .putString("moon_icon", state.moonIcon)
+                .putString("moon_name", state.moonPhaseName)
+                .putInt("illumination", state.illumination)
+                .putLong("last_updated", state.lastUpdated)
+                .apply()
+        }
+
+        fun load(context: Context): WidgetWeatherState {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val storedTemp = prefs.getInt("temperature", -999)
+            return WidgetWeatherState(
+                temperature = storedTemp.takeUnless { it == -999 },
+                conditionDescription = prefs.getString("condition", "").orEmpty(),
+                diffFrom1975 = prefs.getString("diff", null)?.toDoubleOrNull(),
+                kp = prefs.getString("kp", null)?.toDoubleOrNull() ?: 0.0,
+                stormLabel = prefs.getString("storm_label", "—").orEmpty(),
+                stormColor = prefs.getInt("storm_color", 0xFF43A047.toInt()),
+                moonIcon = prefs.getString("moon_icon", "").orEmpty(),
+                moonPhaseName = prefs.getString("moon_name", "").orEmpty(),
+                illumination = prefs.getInt("illumination", 0),
+                lastUpdated = prefs.getLong("last_updated", 0L)
+            )
+        }
+    }
 }
 
-@androidx.glance.GlanceAppWidget
-class WeatherWidget : androidx.glance.GlanceAppWidget() {
-    
-    override fun provideGlance(context: Context, glanceId: androidx.glance.GlanceId) {
-        provideContent(context, glanceId)
+class WeatherWidget : GlanceAppWidget() {
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val state = WidgetWeatherState.load(context)
+        provideContent { Content(context, state) }
     }
-    
-    @androidx.glance.Composable
-    fun provideContent(context: Context, glanceId: androidx.glance.GlanceId) {
-        val state = getWidgetState(context)
-        
-        val primaryColor = if (state.isStale) ColorProvider(0xFF90A4AE) else ColorProvider(0xFF64B5F6)
-        
+
+    @Composable
+    @GlanceComposable
+    private fun Content(context: Context, state: WidgetWeatherState) {
+        val dimColor = colorProvider(0xFF90A4AE)
+        val brightColor = colorProvider(0xFFFFFFFF.toInt())
+        val accentColor = colorProvider(if (state.isStale) 0xFF607D8B.toInt() else 0xFF64B5F6)
+
         Box(
             modifier = GlanceModifier
-                .fillMaxWidth()
-                .background(0xFF1A1A2E)
+                .fillMaxSize()
+                .background(colorProvider(0xFF1A1A2E))
                 .padding(16.dp)
         ) {
             Column(
                 modifier = GlanceModifier.fillMaxWidth(),
-                horizontalAlignment = androidx.glance.Alignment.Horizontal.Center
+                horizontalAlignment = Alignment.Horizontal.CenterHorizontally
             ) {
-                // Header with location and update time
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
-                    horizontalArrangement = androidx.glance.Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Vertical.CenterVertically
                 ) {
-                    Column {
-                        Text(
-                            text = "🌤 WeatherCompare",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = ColorProvider(0xFFFFFFFF)
-                        )
-                        if (state.isStale) {
-                            Text(
-                                text = "Данные устарели",
-                                fontSize = 10.sp,
-                                color = ColorProvider(0xFFFF9800)
-                            )
-                        }
-                    }
-                    
                     Text(
-                        text = formatLastUpdated(state.lastUpdated),
+                        text = "🌤 Olyalya",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = brightColor
+                    )
+                    Text(
+                        text = if (state.isStale) "Данные устарели" else formatLastUpdated(state.lastUpdated),
                         fontSize = 10.sp,
-                        color = ColorProvider(0xFF90A4AE)
+                        color = if (state.isStale) colorProvider(0xFFFF9800) else dimColor
                     )
                 }
-                
-                androidx.glance.layout.Spacer(modifier = GlanceModifier.padding(top = 12.dp))
-                
-                // Current weather - main display
-                state.current?.let { current ->
+
+                Spacer(modifier = GlanceModifier.height(12.dp))
+
+                if (state.temperature != null) {
                     Row(
                         modifier = GlanceModifier.fillMaxWidth(),
-                        horizontalArrangement = androidx.glance.Arrangement.SpaceEvenly
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.Vertical.CenterVertically
                     ) {
-                        // Temperature
-                        Column(horizontalAlignment = androidx.glance.Alignment.Horizontal.Center) {
+                        Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
                             Text(
-                                text = formatTemp(current.temperature),
+                                text = "${state.temperature}°",
                                 fontSize = 36.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = ColorProvider(0xFFFFFFFF)
+                                color = brightColor
                             )
-                            Text(
-                                text = current.conditionDescription,
-                                fontSize = 12.sp,
-                                color = ColorProvider(0xFF90A4AE)
-                            )
+                            Text(text = state.conditionDescription, fontSize = 12.sp, color = dimColor)
                         }
-                        
-                        // Historical comparison (50 years ago)
-                        state.historical?.let { historical ->
-                            if (historical.hasData) {
-                                val diff = current.temperature - (historical.avgTemp ?: current.temperature)
-                                val diffColor = when {
-                                    diff > 2 -> 0xFFF44336 // Warmer - red
-                                    diff < -2 -> 0xFF1E88E5 // Cooler - blue
-                                    else -> 0xFF43A047 // Similar - green
-                                }
-                                Column(horizontalAlignment = androidx.glance.Alignment.Horizontal.Center) {
-                                    Text(
-                                        text = "1975: ${formatTemp(historical.avgTemp!!)}",
-                                        fontSize = 14.sp,
-                                        color = ColorProvider(0xFF90A4AE)
-                                    )
-                                    Text(
-                                        text = "${if (diff > 0) "+" else ""}${formatTemp(diff)}",
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = ColorProvider(diffColor)
-                                    )
-                                }
+
+                        state.diffFrom1975?.let { diff ->
+                            Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+                                Text(text = "1975: ${formatDiff(-diff)}", fontSize = 14.sp, color = dimColor)
+                                Text(
+                                    text = formatDiff(diff),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colorProvider(diffColor(diff))
+                                )
                             }
                         }
                     }
+                } else {
+                    Text(text = "Нет данных о погоде", fontSize = 14.sp, color = dimColor)
                 }
-                
-                androidx.glance.layout.Spacer(modifier = GlanceModifier.padding(top = 12.dp))
-                
-                // Space weather + Moon phase row
+
+                Spacer(modifier = GlanceModifier.height(12.dp))
+
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
-                    horizontalArrangement = androidx.glance.Arrangement.SpaceEvenly
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.Vertical.CenterVertically
                 ) {
-                    // Kp Index
-                    state.spaceWeather?.let { spaceWeather ->
-                        Column(horizontalAlignment = androidx.glance.Alignment.Horizontal.Center) {
-                            val stormLevel = spaceWeather.currentStormLevel
-                            Text(
-                                text = "☄️ Kp ${String.format("%.1f", spaceWeather.currentKp)}",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = ColorProvider(stormLevel.color)
-                            )
-                            Text(
-                                text = stormLevel.label,
-                                fontSize = 10.sp,
-                                color = ColorProvider(stormLevel.color)
-                            )
-                        }
+                    Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+                        Text(
+                            text = "☄️ Kp ${String.format("%.1f", state.kp)}",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colorProvider(state.stormColor)
+                        )
+                        Text(text = state.stormLabel, fontSize = 10.sp, color = colorProvider(state.stormColor))
                     }
-                    
-                    // Moon phase
-                    state.moonPhase?.let { moon ->
-                        Column(horizontalAlignment = androidx.glance.Alignment.Horizontal.Center) {
-                            Text(
-                                text = "${moon.phaseIcon} ${moon.illumination}%",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = ColorProvider(0xFFFFD54F)
-                            )
-                            Text(
-                                text = moon.phaseName,
-                                fontSize = 10.sp,
-                                color = ColorProvider(0xFF90A4AE)
-                            )
-                        }
+                    Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+                        Text(
+                            text = "${state.moonIcon} ${state.illumination}%",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colorProvider(0xFFFFD547)
+                        )
+                        Text(text = state.moonPhaseName, fontSize = 10.sp, color = dimColor)
                     }
                 }
-                
-                androidx.glance.layout.Spacer(modifier = GlanceModifier.padding(top = 12.dp))
-                
-                // Action buttons
+
+                Spacer(modifier = GlanceModifier.height(12.dp))
+
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
-                    horizontalArrangement = androidx.glance.Arrangement.SpaceEvenly
+                    horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    // Refresh button
-                    androidx.glance.action.actionStartActivity(
-                        intent = Intent(context, com.olyalya.MainActivity::class.java)
-                            .putExtra("widget_refresh", true)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    ) {
-                        Box(
-                            modifier = GlanceModifier
-                                .padding(12.dp)
-                                .background(0xFF64B5F6)
-                                .size(width = 100.dp, height = 40.dp),
-                            contentAlignment = androidx.glance.Alignment.Center
-                        ) {
-                            Text(
-                                text = "🔄 Обновить",
-                                fontSize = 12.sp,
-                                color = ColorProvider(0xFFFFFFFF)
-                            )
-                        }
-                    }
-                    
-                    // Open app button
-                    androidx.glance.action.actionStartActivity(
-                        intent = Intent(context, com.olyalya.MainActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    ) {
-                        Box(
-                            modifier = GlanceModifier
-                                .padding(12.dp)
-                                .background(0xFF1E88E5)
-                                .size(width = 100.dp, height = 40.dp),
-                            contentAlignment = androidx.glance.Alignment.Center
-                        ) {
-                            Text(
-                                text = "📱 Открыть",
-                                fontSize = 12.sp,
-                                color = ColorProvider(0xFFFFFFFF)
-                            )
-                        }
-                    }
+                    Button(
+                        label = "🔄 Обновить",
+                        background = accentColor,
+                        modifier = GlanceModifier.clickable(startApp(context, refresh = true))
+                    )
+                    Button(
+                        label = "📱 Открыть",
+                        background = colorProvider(0xFF1E88E5),
+                        modifier = GlanceModifier.clickable(startApp(context, refresh = false))
+                    )
                 }
             }
         }
     }
-    
-    private fun getWidgetState(context: Context): WidgetWeatherState {
-        // Read from SharedPreferences (updated by WorkManager)
-        val prefs = context.getSharedPreferences("widget_data", Context.MODE_PRIVATE)
-        
-        // For now, return mock data - in real implementation, parse from JSON stored by worker
-        return WidgetWeatherState(
-            current = null, // Will be populated from SharedPreferences
-            historical = null,
-            spaceWeather = null,
-            moonPhase = null,
-            lastUpdated = prefs.getLong("last_updated", 0)
-        )
+
+    @Composable
+    @GlanceComposable
+    private fun Button(label: String, background: ColorProvider, modifier: GlanceModifier) {
+        Box(
+            modifier = modifier
+                .background(background)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = colorProvider(0xFF0D0D1A)
+            )
+        }
     }
-    
+
+    private fun startApp(context: Context, refresh: Boolean) = actionStartActivity(
+        Intent(context, MainActivity::class.java)
+            .setAction(if (refresh) ACTION_REFRESH else ACTION_OPEN)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
+
     private fun formatLastUpdated(timestamp: Long): String {
         if (timestamp == 0L) return "Никогда"
-        val diff = (System.currentTimeMillis() - timestamp) / 1000 / 60
+        val minutes = (System.currentTimeMillis() - timestamp) / 1000 / 60
         return when {
-            diff < 1 -> "только что"
-            diff < 60 -> "$diff мин назад"
-            diff < 1440 -> "${diff / 60} ч назад"
-            else -> "${diff / 1440} дн. назад"
+            minutes < 1 -> "только что"
+            minutes < 60 -> "$minutes мин назад"
+            minutes < 1440 -> "${minutes / 60} ч назад"
+            else -> "${minutes / 1440} дн. назад"
         }
     }
-    
+
+    private fun formatDiff(diff: Double): String {
+        val value = diff.roundToInt()
+        return if (value > 0) "+$value°" else "$value°"
+    }
+
+    private fun diffColor(diff: Double): Int = when {
+        diff > 2 -> 0xFFF44336.toInt()
+        diff < -2 -> 0xFF1E88E5.toInt()
+        else -> 0xFF43A047.toInt()
+    }
+
     companion object {
-        fun updateWidget(context: Context, state: WidgetWeatherState) {
-            val prefs = context.getSharedPreferences("widget_data", Context.MODE_PRIVATE)
-            prefs.edit()
-                .putLong("last_updated", state.lastUpdated)
-                // Store full state as JSON
-                .apply()
-            
-            // Trigger widget update
-            val intent = Intent(context, WeatherWidget::class.java)
-            intent.action = androidx.glance.GlanceAppWidget.ACTION_UPDATE_ALL
-            context.sendBroadcast(intent)
-        }
+        const val ACTION_OPEN = "com.olyalya.widget.OPEN"
+        const val ACTION_REFRESH = "com.olyalya.widget.REFRESH"
     }
+}
+
+private fun colorProvider(color: Int): ColorProvider = object : ColorProvider {
+    override fun getColor(context: Context): Color = Color(color)
 }

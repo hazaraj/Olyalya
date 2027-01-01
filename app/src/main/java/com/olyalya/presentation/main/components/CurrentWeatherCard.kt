@@ -29,9 +29,9 @@ import com.olyalya.data.model.CurrentWeatherUi
 import com.olyalya.data.model.WeatherCondition
 import com.olyalya.presentation.theme.WeatherColors
 import com.olyalya.presentation.theme.WeatherTypography
-import com.olyalya.util.DateExtensions.formatTime
-import com.olyalya.util.TemperatureExtensions.formatTemp
-import com.olyalya.util.WindExtensions.formatWindDirection
+import com.olyalya.util.formatTime
+import com.olyalya.util.formatTemp
+import com.olyalya.util.formatWindDirection
 
 @Composable
 fun CurrentWeatherCard(

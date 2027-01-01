@@ -20,7 +20,7 @@ import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.ValueFormatter
 import com.olyalya.data.model.TemperatureTrendPoint
-import com.olyalya.util.DateExtensions.formatShortDate
+import com.olyalya.util.formatShort
 import java.time.LocalDate
 
 @Composable
@@ -149,7 +149,7 @@ private fun updateChart(chart: LineChart, trendPoints: List<TemperatureTrendPoin
     }
     
     // Set X axis labels
-    val labels = trendPoints.map { formatShortDate(it.date) }.toTypedArray()
+    val labels = trendPoints.map { it.date.formatShort() }.toTypedArray()
     chart.xAxis.valueFormatter = object : ValueFormatter() {
         override fun getAxisLabel(value: Float, axis: XAxis?): String {
             val index = value.toInt()
@@ -310,7 +310,7 @@ private fun androidx.compose.ui.graphics.DrawScope.drawTemperatureChart(points: 
     points.forEachIndexed { index, point ->
         if (index % step == 0 || index == points.size - 1) {
             val x = padding + (index / (points.size - 1).toFloat()) * chartWidth
-            val text = formatShortDate(point.date)
+            val text = point.date.formatShort()
             drawText(
                 text = androidx.compose.ui.text.AnnotatedString(text),
                 offset = androidx.compose.ui.geometry.Offset(x - 20f, height - padding + 10f),

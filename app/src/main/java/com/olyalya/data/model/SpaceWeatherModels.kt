@@ -109,13 +109,13 @@ data class SpaceWeatherAlert(
     }
 }
 
-enum class StormLevel(val label: String, val color: Int, val description: String) {
-    QUIET("Спокойно", 0xFF43A047, "Магнитное поле спокойно"),
-    G1("G1 — Слабая", 0xFF8BC34A, "Слабая геомагнитная буря"),
-    G2("G2 — Умеренная", 0xFFFFC107, "Умеренная геомагнитная буря"),
-    G3("G3 — Сильная", 0xFFFF9800, "Сильная геомагнитная буря"),
-    G4("G4 — Очень сильная", 0xFFFF5722, "Очень сильная геомагнитная буря"),
-    G5("G5 — Экстремальная", 0xFFF44336, "Экстремальная геомагнитная буря")
+enum class StormLevel(val label: String, val color: androidx.compose.ui.graphics.Color, val description: String) {
+    QUIET("Спокойно", androidx.compose.ui.graphics.Color(0xFF43A047), "Магнитное поле спокойно"),
+    G1("G1 — Слабая", androidx.compose.ui.graphics.Color(0xFF8BC34A), "Слабая геомагнитная буря"),
+    G2("G2 — Умеренная", androidx.compose.ui.graphics.Color(0xFFFFC107), "Умеренная геомагнитная буря"),
+    G3("G3 — Сильная", androidx.compose.ui.graphics.Color(0xFFFF9800), "Сильная геомагнитная буря"),
+    G4("G4 — Очень сильная", androidx.compose.ui.graphics.Color(0xFFFF5722), "Очень сильная геомагнитная буря"),
+    G5("G5 — Экстремальная", androidx.compose.ui.graphics.Color(0xFFF44336), "Экстремальная геомагнитная буря")
 }
 
 enum class AlertType {

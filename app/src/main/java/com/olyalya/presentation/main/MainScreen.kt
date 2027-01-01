@@ -47,7 +47,7 @@ import com.olyalya.presentation.main.components.SpaceWeatherCard
 import com.olyalya.presentation.main.components.TemperatureTrendChart
 import com.olyalya.presentation.main.components.WeatherBackground
 import com.olyalya.presentation.theme.WeatherTypography
-import com.olyalya.util.DateExtensions.isNight
+import com.olyalya.util.isNight
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavController
 import androidx.navigation.compose.rememberNavController
