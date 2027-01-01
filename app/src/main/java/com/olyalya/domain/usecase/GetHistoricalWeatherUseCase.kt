@@ -9,7 +9,7 @@ class GetHistoricalWeatherUseCase @Inject constructor(
     private val repository: WeatherRepository
 ) {
     
-    operator fun invoke(targetDate: java.time.LocalDate) = repository.getHistoricalWeather(targetDate)
+    suspend operator fun invoke(targetDate: java.time.LocalDate) = repository.getHistoricalWeather(targetDate)
     
     fun observe(date: String): Flow<HistoricalWeatherUi?> = repository.observeHistoricalWeather(date)
 }

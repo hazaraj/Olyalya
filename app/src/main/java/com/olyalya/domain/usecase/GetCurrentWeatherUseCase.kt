@@ -9,7 +9,7 @@ class GetCurrentWeatherUseCase @Inject constructor(
     private val repository: WeatherRepository
 ) {
     
-    operator fun invoke(forceRefresh: Boolean = false) = repository.getCurrentWeather(forceRefresh)
+    suspend operator fun invoke(forceRefresh: Boolean = false) = repository.getCurrentWeather(forceRefresh)
     
     fun observe(): Flow<CurrentWeatherUi?> = repository.observeCurrentWeather()
 }

@@ -31,10 +31,11 @@ import com.olyalya.data.model.SpaceWeatherAlert
 import com.olyalya.data.model.SpaceWeatherUiState
 import com.olyalya.data.model.StormLevel
 import com.olyalya.data.model.TemperatureTrendPoint
+import com.olyalya.util.formatTempOneDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import java.time.LocalDate
@@ -42,6 +43,8 @@ import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import kotlin.math.max
+import kotlin.math.roundToInt
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -62,13 +65,16 @@ class WeatherRepositoryImpl @Inject constructor(
     private val currentWeatherDao = database.currentWeatherDao()
     private val historicalWeatherDao = database.historicalWeatherDao()
     private val dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE
-    private const val CACHE_DURATION_MS = 10 * 60 * 1000 // 10 minutes
-    private const val FORECAST_CACHE_DURATION_MS = 30 * 60 * 1000 // 30 minutes
-    private const val SPACE_WEATHER_CACHE_DURATION_MS = 15 * 60 * 1000 // 15 minutes
+
+    private companion object {
+        const val CACHE_DURATION_MS = 10 * 60 * 1000 // 10 minutes
+        const val FORECAST_CACHE_DURATION_MS = 30 * 60 * 1000 // 30 minutes
+        const val SPACE_WEATHER_CACHE_DURATION_MS = 15 * 60 * 1000 // 15 minutes
+    }
     
     // ============ CURRENT WEATHER ============
     
-    override suspend fun getCurrentWeather(forceRefresh: Boolean = false): Result<CurrentWeatherUi> = withContext(Dispatchers.IO) {
+    override suspend fun getCurrentWeather(forceRefresh: Boolean): Result<CurrentWeatherUi> = withContext(Dispatchers.IO) {
         if (!forceRefresh) {
             val cached = currentWeatherDao.getCurrentWeatherOnce()
             if (cached != null && (System.currentTimeMillis() - cached.timestamp < CACHE_DURATION_MS)) {
@@ -198,7 +204,7 @@ class WeatherRepositoryImpl @Inject constructor(
             val alerts = alertsDeferred.await()
             
             // Current Kp (latest observed)
-            val currentKpEntry = kpObserved.maxByOrNull { it.dateTime.toEpochSecond(ZoneOffset.UTC) }
+            val currentKpEntry = kpObserved.maxByOrNull { it.dateTime.toEpochSecond() }
             val currentKp = currentKpEntry?.kp ?: 0.0
             val currentStormLevel = currentKpEntry?.stormLevel ?: StormLevel.QUIET
             
@@ -530,12 +536,8 @@ class WeatherRepositoryImpl @Inject constructor(
     
     override suspend fun getHistoricalAnomalies(targetDate: LocalDate): Result<List<HistoricalAnomaly>> = withContext(Dispatchers.IO) {
         try {
-            val chartResult = getFiftyYearChart(targetDate.monthValue, targetDate.dayOfMonth)
-            if (chartResult is Result.Failure) {
-                return@withContext Result.failure(chartResult.exception)
-            }
-            
-            val chartPoints = chartResult.value
+            val chartPoints = getFiftyYearChart(targetDate.monthValue, targetDate.dayOfMonth)
+                .getOrElse { return@withContext Result.failure(it) }
             val anomalies = chartPoints
                 .filter { it.hasAnomaly }
                 .map { point ->
@@ -599,6 +601,25 @@ class WeatherRepositoryImpl @Inject constructor(
         return context.getString(com.olyalya.R.string.openweather_api_key)
     }
     
+    private fun CurrentWeatherResponse.toUiModel(): CurrentWeatherUi {
+        val weatherInfo = weather.firstOrNull()
+        return CurrentWeatherUi(
+            cityName = name,
+            temperature = main.temp,
+            feelsLike = main.feelsLike,
+            condition = weatherInfo?.main ?: "Clear",
+            conditionDescription = weatherInfo?.description ?: "",
+            iconCode = weatherInfo?.icon ?: "01d",
+            humidity = main.humidity,
+            pressure = main.pressure,
+            windSpeed = wind?.speed ?: 0.0,
+            windDirection = wind?.deg ?: 0,
+            sunrise = sys?.sunrise ?: 0L,
+            sunset = sys?.sunset ?: 0L,
+            lastUpdated = System.currentTimeMillis()
+        )
+    }
+
     private fun CurrentWeatherEntity.toUiModel(): CurrentWeatherUi {
         return CurrentWeatherUi(
             cityName = cityName,

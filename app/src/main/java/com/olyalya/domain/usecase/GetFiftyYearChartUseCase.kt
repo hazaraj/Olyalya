@@ -8,5 +8,5 @@ class GetFiftyYearChartUseCase @Inject constructor(
     private val repository: WeatherRepository
 ) {
     
-    operator fun invoke(month: Int, dayOfMonth: Int) = repository.getFiftyYearChart(month, dayOfMonth)
+    suspend operator fun invoke(month: Int, dayOfMonth: Int) = repository.getFiftyYearChart(month, dayOfMonth)
 }

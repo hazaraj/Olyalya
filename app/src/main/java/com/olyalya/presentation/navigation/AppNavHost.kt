@@ -27,9 +27,9 @@ fun AppNavHost() {
                 androidx.navigation.navArgument("month") { type = androidx.navigation.NavType.IntType },
                 androidx.navigation.navArgument("dayOfMonth") { type = androidx.navigation.NavType.IntType }
             )
-        ) {
-            val month = getInt("month", 1)
-            val dayOfMonth = getInt("dayOfMonth", 1)
+        ) { backStackEntry ->
+            val month = backStackEntry.arguments?.getInt("month", 1) ?: 1
+            val dayOfMonth = backStackEntry.arguments?.getInt("dayOfMonth", 1) ?: 1
             FiftyYearChartScreen(month = month, dayOfMonth = dayOfMonth)
         }
     }

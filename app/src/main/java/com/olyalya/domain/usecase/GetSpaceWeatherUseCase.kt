@@ -9,7 +9,7 @@ class GetSpaceWeatherUseCase @Inject constructor(
     private val repository: WeatherRepository
 ) {
     
-    operator fun invoke() = repository.getSpaceWeather()
+    suspend operator fun invoke() = repository.getSpaceWeather()
     
     fun observe(): Flow<SpaceWeatherUiState?> = repository.observeSpaceWeather()
 }

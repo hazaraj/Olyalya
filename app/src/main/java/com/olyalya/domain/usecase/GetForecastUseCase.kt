@@ -9,7 +9,7 @@ class GetForecastUseCase @Inject constructor(
     private val repository: WeatherRepository
 ) {
     
-    operator fun invoke() = repository.getForecast()
+    suspend operator fun invoke() = repository.getForecast()
     
     fun observe(): Flow<List<ForecastEntry>?> = repository.observeForecast()
 }

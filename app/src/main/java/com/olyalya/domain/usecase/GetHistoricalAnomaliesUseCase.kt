@@ -8,5 +8,5 @@ class GetHistoricalAnomaliesUseCase @Inject constructor(
     private val repository: WeatherRepository
 ) {
     
-    operator fun invoke(targetDate: java.time.LocalDate) = repository.getHistoricalAnomalies(targetDate)
+    suspend operator fun invoke(targetDate: java.time.LocalDate) = repository.getHistoricalAnomalies(targetDate)
 }

@@ -1,6 +1,8 @@
 package com.olyalya.widget
 
 import android.content.Context
+import androidx.glance.appwidget.updateAll
+import androidx.compose.ui.graphics.toArgb
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters

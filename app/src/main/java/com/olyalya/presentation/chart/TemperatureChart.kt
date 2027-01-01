@@ -8,9 +8,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.components.AxisBase
 import com.github.mikephil.charting.components.Description
 import com.github.mikephil.charting.components.Legend
 import com.github.mikephil.charting.components.XAxis
@@ -55,14 +58,14 @@ fun TemperatureChart(
 
 private fun LineChart.setupChart() {
     // Basic setup
-    description.enabled = false
+    description.isEnabled = false
     setTouchEnabled(true)
     isDragEnabled = true
     setScaleEnabled(true)
     setPinchZoom(true)
     setDrawGridBackground(false)
     setDrawBorders(false)
-    legend.enabled = false // We use custom legend
+    legend.isEnabled = false // We use custom legend
     
     // X Axis
     xAxis.apply {
@@ -74,7 +77,7 @@ private fun LineChart.setupChart() {
         textColor = Color.DKGRAY
         textSize = 10f
         valueFormatter = object : ValueFormatter() {
-            override fun getAxisLabel(value: Float, axis: XAxis?): String {
+            override fun getAxisLabel(value: Float, axis: AxisBase?): String {
                 // Will be set dynamically in updateChart
                 return ""
             }
@@ -92,14 +95,14 @@ private fun LineChart.setupChart() {
         axisMinimum = -30f
         axisMaximum = 40f
         valueFormatter = object : ValueFormatter() {
-            override fun getAxisLabel(value: Float, axis: YAxis?): String {
+            override fun getAxisLabel(value: Float, axis: AxisBase?): String {
                 return "${value.toInt()}°"
             }
         }
     }
     
     // Y Axis (right) - disable
-    axisRight.enabled = false
+    axisRight.isEnabled = false
     
     // Animations
     animateX(1500)
@@ -151,7 +154,7 @@ private fun updateChart(chart: LineChart, trendPoints: List<TemperatureTrendPoin
     // Set X axis labels
     val labels = trendPoints.map { it.date.formatShort() }.toTypedArray()
     chart.xAxis.valueFormatter = object : ValueFormatter() {
-        override fun getAxisLabel(value: Float, axis: XAxis?): String {
+        override fun getAxisLabel(value: Float, axis: AxisBase?): String {
             val index = value.toInt()
             return if (index in labels.indices) labels[index] else ""
         }
@@ -181,7 +184,7 @@ private fun createDataSet(
         cubicIntensity = 0.2f
         setDrawFilled(false)
         setHighlightEnabled(true)
-        highlightColor = Color.WHITE
+        highLightColor = Color.WHITE
         highlightLineWidth = 1f
     }
 }
@@ -193,13 +196,13 @@ fun TemperatureChartSimple(
 ) {
     // Simplified Compose Canvas version for better integration
     Box(modifier = modifier.fillMaxSize()) {
-        androidx.compose.ui.graphics.Canvas(modifier = Modifier.fillMaxSize()) {
+        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
             drawTemperatureChart(trendPoints)
         }
     }
 }
 
-private fun androidx.compose.ui.graphics.DrawScope.drawTemperatureChart(points: List<TemperatureTrendPoint>) {
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTemperatureChart(points: List<TemperatureTrendPoint>) {
     if (points.size < 2) return
     
     val width = size.width
@@ -209,37 +212,33 @@ private fun androidx.compose.ui.graphics.DrawScope.drawTemperatureChart(points: 
     val chartHeight = height - 2 * padding
     
     // Find temperature range
-    val allTemps = points.flatMap { 
-        listOfNotNull(it.currentYearAvg, it.historicalAvg, it.climatologyAvg) 
-    }
+    val allTemps = points.flatMap {
+        listOfNotNull(it.currentYearAvg, it.historicalAvg, it.climatologyAvg)
+    }.map { it.toFloat() }
     val minTemp = (allTemps.minOrNull() ?: 0f) - 5
     val maxTemp = (allTemps.maxOrNull() ?: 30f) + 5
     val tempRange = (maxTemp - minTemp).coerceAtLeast(1f)
-    
+
     // Draw grid
     val gridColor = androidx.compose.ui.graphics.Color.Gray.copy(alpha = 0.2f)
-    val gridPaint = androidx.compose.ui.graphics.Paint().apply {
-        color = gridColor
-        strokeWidth = 1f
-    }
-    
+
     // Horizontal grid lines
     for (i in 0..5) {
         val y = padding + (i / 5f) * chartHeight
-        drawLine(gridPaint, start = androidx.compose.ui.geometry.Offset(padding, y), end = androidx.compose.ui.geometry.Offset(width - padding, y))
+        drawLine(gridColor, start = androidx.compose.ui.geometry.Offset(padding, y), end = androidx.compose.ui.geometry.Offset(width - padding, y), strokeWidth = 1f)
     }
-    
+
     // Vertical grid lines
     for (i in 0..6) {
         val x = padding + (i / 6f) * chartWidth
-        drawLine(gridPaint, start = androidx.compose.ui.geometry.Offset(x, padding), end = androidx.compose.ui.geometry.Offset(x, height - padding))
+        drawLine(gridColor, start = androidx.compose.ui.geometry.Offset(x, padding), end = androidx.compose.ui.geometry.Offset(x, height - padding), strokeWidth = 1f)
     }
     
     // Datasets
     val datasets = listOf(
-        ChartDatasetCompose(points.map { it.currentYearAvg }, androidx.compose.ui.graphics.Color(0xFFE53935)),
-        ChartDatasetCompose(points.map { it.historicalAvg }, androidx.compose.ui.graphics.Color(0xFF1E88E5)),
-        ChartDatasetCompose(points.map { it.climatologyAvg }, androidx.compose.ui.graphics.Color(0xFF43A047))
+        ChartDatasetCompose(points.map { it.currentYearAvg?.toFloat() }, androidx.compose.ui.graphics.Color(0xFFE53935)),
+        ChartDatasetCompose(points.map { it.historicalAvg?.toFloat() }, androidx.compose.ui.graphics.Color(0xFF1E88E5)),
+        ChartDatasetCompose(points.map { it.climatologyAvg?.toFloat() }, androidx.compose.ui.graphics.Color(0xFF43A047))
     )
     
     datasets.forEach { dataset ->
@@ -261,61 +260,43 @@ private fun androidx.compose.ui.graphics.DrawScope.drawTemperatureChart(points: 
             }
         }
         
-        val paint = androidx.compose.ui.graphics.Paint().apply {
-            color = dataset.color
-            strokeWidth = 2.5f
-            style = androidx.compose.ui.graphics.PaintingStyle.Stroke
-        }
-        drawPath(path, paint)
+        drawPath(path, dataset.color, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f))
     }
-    
+
     // Draw points for current year
-    val pointPaint = androidx.compose.ui.graphics.Paint().apply {
-        color = androidx.compose.ui.graphics.Color(0xFFE53935)
-        style = androidx.compose.ui.graphics.PaintingStyle.Fill
-    }
-    
     points.forEachIndexed { index, point ->
         point.currentYearAvg?.let { value ->
             val x = padding + (index / (points.size - 1).toFloat()) * chartWidth
-            val y = padding + chartHeight - ((value - minTemp) / tempRange) * chartHeight
-            drawCircle(pointPaint, center = androidx.compose.ui.geometry.Offset(x, y), radius = 5f)
+            val y = padding + chartHeight - ((value.toFloat() - minTemp) / tempRange) * chartHeight
+            drawCircle(
+                color = androidx.compose.ui.graphics.Color(0xFFE53935),
+                radius = 5f,
+                center = androidx.compose.ui.geometry.Offset(x, y)
+            )
         }
     }
     
     // Y-axis labels
-    val textStyle = androidx.compose.ui.text.TextStyle(
-        color = androidx.compose.ui.graphics.Color.DarkGray.copy(alpha = 0.7f),
-        fontSize = 20.sp
-    )
-    
+    val textPaint = android.graphics.Paint().apply {
+        isAntiAlias = true
+        color = androidx.compose.ui.graphics.Color.DarkGray.copy(alpha = 0.7f).toArgb()
+        textSize = 20f
+    }
+
     for (i in 0..5) {
         val temp = maxTemp - (i * tempRange / 5)
         val y = padding + (i / 5f) * chartHeight
         val text = "${temp.toInt()}°"
-        drawText(
-            text = androidx.compose.ui.text.AnnotatedString(text),
-            offset = androidx.compose.ui.geometry.Offset(8f, y - 10f),
-            style = textStyle
-        )
+        drawContext.canvas.nativeCanvas.drawText(text, 8f, y - 10f + textPaint.textSize, textPaint)
     }
-    
+
     // X-axis labels (dates)
-    val xLabelStyle = androidx.compose.ui.text.TextStyle(
-        color = androidx.compose.ui.graphics.Color.DarkGray.copy(alpha = 0.7f),
-        fontSize = 20.sp
-    )
-    
     val step = max(1, points.size / 6)
     points.forEachIndexed { index, point ->
         if (index % step == 0 || index == points.size - 1) {
             val x = padding + (index / (points.size - 1).toFloat()) * chartWidth
             val text = point.date.formatShort()
-            drawText(
-                text = androidx.compose.ui.text.AnnotatedString(text),
-                offset = androidx.compose.ui.geometry.Offset(x - 20f, height - padding + 10f),
-                style = xLabelStyle
-            )
+            drawContext.canvas.nativeCanvas.drawText(text, x - 20f, height - padding + 10f + textPaint.textSize, textPaint)
         }
     }
 }

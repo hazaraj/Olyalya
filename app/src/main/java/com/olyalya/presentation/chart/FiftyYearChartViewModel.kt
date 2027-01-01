@@ -36,8 +36,8 @@ class FiftyYearChartViewModel @Inject constructor(
             val chartResult = chartDeferred.await()
             val anomaliesResult = anomaliesDeferred.await()
             
-            val points = if (chartResult is Result.Success) chartResult.value else emptyList()
-            val anomalies = if (anomaliesResult is Result.Success) anomaliesResult.value else emptyList()
+            val points = chartResult.getOrNull() ?: emptyList()
+            val anomalies = anomaliesResult.getOrNull() ?: emptyList()
             
             _chartState.value = FiftyYearChartState(points, anomalies)
         }

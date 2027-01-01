@@ -19,7 +19,7 @@ class WeatherWidgetReceiver : GlanceAppWidgetReceiver() {
 
     private fun scheduleUpdates(context: Context) {
         val request = PeriodicWorkRequestBuilder<WidgetUpdateWorker>(30, TimeUnit.MINUTES).build()
-        WorkManager.getInstance(context).enqueueUniquePeriodic(
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             WORK_NAME,
             ExistingPeriodicWorkPolicy.KEEP,
             request

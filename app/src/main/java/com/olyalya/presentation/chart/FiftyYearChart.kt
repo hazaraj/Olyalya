@@ -6,8 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.olyalya.data.model.FiftyYearChartPoint
 import com.olyalya.data.model.HistoricalAnomaly
@@ -19,13 +20,13 @@ fun FiftyYearChart(
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        androidx.compose.ui.graphics.Canvas(modifier = Modifier.fillMaxSize()) {
+        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
             drawFiftyYearChart(chartPoints, anomalies)
         }
     }
 }
 
-private fun androidx.compose.ui.graphics.DrawScope.drawFiftyYearChart(
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFiftyYearChart(
     points: List<FiftyYearChartPoint>,
     anomalies: List<HistoricalAnomaly>
 ) {
@@ -38,40 +39,36 @@ private fun androidx.compose.ui.graphics.DrawScope.drawFiftyYearChart(
     val chartHeight = height - 2 * padding
     
     // Find temperature range
-    val allTemps = points.flatMap { 
-        listOfNotNull(it.maxTemp, it.minTemp, it.avgTemp) 
-    }
+    val allTemps = points.flatMap {
+        listOfNotNull(it.maxTemp, it.minTemp, it.avgTemp)
+    }.map { it.toFloat() }
     val minTemp = (allTemps.minOrNull() ?: 0f) - 5
     val maxTemp = (allTemps.maxOrNull() ?: 30f) + 5
     val tempRange = (maxTemp - minTemp).coerceAtLeast(1f)
-    
+
     // Draw grid
     val gridColor = Color.Gray.copy(alpha = 0.15f)
-    val gridPaint = Paint().apply {
-        color = gridColor
-        strokeWidth = 1f
-    }
-    
+
     // Horizontal grid lines (temperature)
     for (i in 0..6) {
         val y = padding + (i / 6f) * chartHeight
-        drawLine(gridPaint, start = androidx.compose.ui.geometry.Offset(padding, y), end = androidx.compose.ui.geometry.Offset(width - padding, y))
+        drawLine(gridColor, start = androidx.compose.ui.geometry.Offset(padding, y), end = androidx.compose.ui.geometry.Offset(width - padding, y), strokeWidth = 1f)
     }
-    
+
     // Vertical grid lines (years)
     val yearStep = max(1, points.size / 8)
     for (i in 0..8 step yearStep) {
         if (i < points.size) {
             val x = padding + (i / (points.size - 1).toFloat()) * chartWidth
-            drawLine(gridPaint, start = androidx.compose.ui.geometry.Offset(x, padding), end = androidx.compose.ui.geometry.Offset(x, height - padding))
+            drawLine(gridColor, start = androidx.compose.ui.geometry.Offset(x, padding), end = androidx.compose.ui.geometry.Offset(x, height - padding), strokeWidth = 1f)
         }
     }
     
     // Datasets
     val datasets = listOf(
-        ChartDatasetCompose(points.map { it.maxTemp }, Color(0xFFF44336), "max"),
-        ChartDatasetCompose(points.map { it.avgTemp }, Color(0xFF43A047), "avg"),
-        ChartDatasetCompose(points.map { it.minTemp }, Color(0xFF1E88E5), "min")
+        FiftyYearChartDataset(points.map { it.maxTemp?.toFloat() }, Color(0xFFF44336), "max"),
+        FiftyYearChartDataset(points.map { it.avgTemp?.toFloat() }, Color(0xFF43A047), "avg"),
+        FiftyYearChartDataset(points.map { it.minTemp?.toFloat() }, Color(0xFF1E88E5), "min")
     )
     
     datasets.forEach { dataset ->
@@ -93,28 +90,20 @@ private fun androidx.compose.ui.graphics.DrawScope.drawFiftyYearChart(
             }
         }
         
-        val paint = Paint().apply {
-            color = dataset.color
-            strokeWidth = 2f
-            style = androidx.compose.ui.graphics.PaintingStyle.Stroke
-        }
-        drawPath(path, paint)
+        drawPath(path, dataset.color, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
     }
-    
+
     // Draw anomaly markers
-    val anomalyPaint = Paint().apply {
-        color = Color(0xFFFFC107)
-        style = androidx.compose.ui.graphics.PaintingStyle.Fill
-    }
-    
-    val anomalyIndices = anomalies.map { points.indexOfFirst { it.year == it.year } }.filter { it >= 0 }
-    
+    val anomalyColor = Color(0xFFFFC107)
+
+    val anomalyIndices = anomalies.map { anomaly -> points.indexOfFirst { it.year == anomaly.year } }.filter { it >= 0 }
+
     anomalyIndices.forEach { index ->
         val point = points[index]
         point.avgTemp?.let { value ->
             val x = padding + (index / (points.size - 1).toFloat()) * chartWidth
-            val y = padding + chartHeight - ((value - minTemp) / tempRange) * chartHeight
-            
+            val y = padding + chartHeight - ((value.toFloat() - minTemp) / tempRange) * chartHeight
+
             // Draw diamond marker
             val path = Path()
             val size = 10f
@@ -123,69 +112,49 @@ private fun androidx.compose.ui.graphics.DrawScope.drawFiftyYearChart(
             path.lineTo(x, y + size)
             path.lineTo(x - size, y)
             path.close()
-            drawPath(path, anomalyPaint)
-            
+            drawPath(path, anomalyColor)
+
             // Outline
-            val outlinePaint = Paint().apply {
-                color = Color.White
-                style = androidx.compose.ui.graphics.PaintingStyle.Stroke
-                strokeWidth = 1.5f
-            }
-            drawPath(path, outlinePaint)
+            drawPath(path, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f))
         }
     }
     
     // Y-axis labels
-    val textStyle = androidx.compose.ui.text.TextStyle(
-        color = Color.DarkGray.copy(alpha = 0.7f),
-        fontSize = 20.sp
-    )
-    
+    val textPaint = android.graphics.Paint().apply {
+        isAntiAlias = true
+        color = Color.DarkGray.copy(alpha = 0.7f).toArgb()
+        textSize = 20f
+    }
+
     for (i in 0..6) {
         val temp = maxTemp - (i * tempRange / 6)
         val y = padding + (i / 6f) * chartHeight
         val text = "${temp.toInt()}°"
-        drawText(
-            text = androidx.compose.ui.text.AnnotatedString(text),
-            offset = androidx.compose.ui.geometry.Offset(8f, y - 10f),
-            style = textStyle
-        )
+        drawContext.canvas.nativeCanvas.drawText(text, 8f, y - 10f + textPaint.textSize, textPaint)
     }
-    
+
     // X-axis labels (years)
-    val xLabelStyle = androidx.compose.ui.text.TextStyle(
-        color = Color.DarkGray.copy(alpha = 0.7f),
-        fontSize = 20.sp
-    )
-    
     val step = max(1, points.size / 8)
     points.forEachIndexed { index, point ->
         if (index % step == 0 || index == points.size - 1) {
             val x = padding + (index / (points.size - 1).toFloat()) * chartWidth
             val text = "${point.year}"
-            drawText(
-                text = androidx.compose.ui.text.AnnotatedString(text),
-                offset = androidx.compose.ui.geometry.Offset(x - 15f, height - padding + 10f),
-                style = xLabelStyle
-            )
+            drawContext.canvas.nativeCanvas.drawText(text, x - 15f, height - padding + 10f + textPaint.textSize, textPaint)
         }
     }
-    
+
     // Legend for anomalies
     if (anomalyIndices.isNotEmpty()) {
-        val legendStyle = androidx.compose.ui.text.TextStyle(
-            color = Color(0xFFFFC107),
-            fontSize = 20.sp
-        )
-        drawText(
-            text = androidx.compose.ui.text.AnnotatedString("◆ Аномалия"),
-            offset = androidx.compose.ui.geometry.Offset(width - 140f, padding - 30f),
-            style = legendStyle
-        )
+        val legendPaint = android.graphics.Paint().apply {
+            isAntiAlias = true
+            color = Color(0xFFFFC107).toArgb()
+            textSize = 20f
+        }
+        drawContext.canvas.nativeCanvas.drawText("◆ Аномалия", width - 140f, padding - 30f + legendPaint.textSize, legendPaint)
     }
 }
 
-data class ChartDatasetCompose(
+data class FiftyYearChartDataset(
     val values: List<Float?>,
     val color: Color,
     val name: String

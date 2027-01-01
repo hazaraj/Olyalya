@@ -9,7 +9,7 @@ class GetMoonPhaseUseCase @Inject constructor(
     private val repository: WeatherRepository
 ) {
 
-    operator fun invoke() = repository.getMoonPhase()
+    suspend operator fun invoke() = repository.getMoonPhase()
 
     fun observe(): Flow<MoonUiState?> = repository.observeMoonPhase()
 }

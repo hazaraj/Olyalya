@@ -1,7 +1,8 @@
 package com.olyalya.presentation.main.components
 
-import androidx.compose.animation.core.animateContentSize
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.spacer
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
@@ -27,7 +29,7 @@ import com.olyalya.presentation.theme.WeatherTypography
 import com.olyalya.util.formatShort
 import com.olyalya.util.formatTemp
 import com.olyalya.util.formatWindDirection
-import coil3.compose.AsyncImage
+import coil.compose.AsyncImage
 
 @Composable
 fun ForecastCard(
@@ -134,9 +136,9 @@ private fun ForecastDayItem(entry: ForecastEntry, palette: com.olyalya.presentat
         
         // Temperature range
         Row(horizontalArrangement = Arrangement.Center) {
-            Text(text = formatTemp(entry.main.temp_max), style = WeatherTypography.TitleMedium.copy(color = palette.onSurface, fontWeight = FontWeight.Bold))
+            Text(text = entry.main.temp_max.formatTemp(), style = WeatherTypography.TitleMedium.copy(color = palette.onSurface, fontWeight = FontWeight.Bold))
             Text(text = " / ", style = WeatherTypography.TitleMedium, color = palette.onSurface.copy(alpha = 0.3f))
-            Text(text = formatTemp(entry.main.temp_min), style = WeatherTypography.TitleMedium, color = palette.onSurface.copy(alpha = 0.7f))
+            Text(text = entry.main.temp_min.formatTemp(), style = WeatherTypography.TitleMedium, color = palette.onSurface.copy(alpha = 0.7f))
         }
         
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 4.dp))
@@ -156,7 +158,7 @@ private fun ForecastDayItem(entry: ForecastEntry, palette: com.olyalya.presentat
         Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Text(text = "💨", fontSize = 12.sp)
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = 4.dp))
-            Text(text = "${entry.wind.speed.toInt()} м/с ${formatWindDirection(entry.wind.deg ?: 0)}", style = WeatherTypography.Caption, color = palette.onSurface.copy(alpha = 0.6f))
+            Text(text = "${entry.wind.speed.toInt()} м/с ${(entry.wind.deg ?: 0).formatWindDirection()}", style = WeatherTypography.Caption, color = palette.onSurface.copy(alpha = 0.6f))
         }
     }
 }

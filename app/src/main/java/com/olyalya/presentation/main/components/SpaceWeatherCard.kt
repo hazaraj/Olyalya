@@ -1,15 +1,17 @@
 package com.olyalya.presentation.main.components
 
-import androidx.compose.animation.core.animateContentSize
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.spacer
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
@@ -101,8 +103,8 @@ private fun KpGauge(kp: Double, stormLevel: StormLevel) {
                 .padding(top = 8.dp)
         ) {
             // Background circle
-            androidx.compose.ui.graphics.Canvas(modifier = Modifier.size(120.dp)) {
-                val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+            androidx.compose.foundation.Canvas(modifier = Modifier.size(120.dp)) {
+                val center = androidx.compose.ui.geometry.Offset(this.size.width / 2f, this.size.height / 2f)
                 val radius = 50f
                 val strokeWidth = 12f
                 
@@ -112,21 +114,19 @@ private fun KpGauge(kp: Double, stormLevel: StormLevel) {
                     startAngle = 135f,
                     sweepAngle = 270f,
                     useCenter = false,
-                    style = androidx.compose.ui.graphics.PaintingStyle.Stroke,
-                    strokeWidth = strokeWidth,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(strokeWidth = strokeWidth),
                     topLeft = center - androidx.compose.ui.geometry.Offset(radius, radius),
                     size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2)
                 )
-                
+
                 // Progress arc
-                val progress = (kp / 9.0).coerceIn(0f, 1f)
+                val progress = (kp / 9.0).coerceIn(0.0, 1.0).toFloat()
                 drawArc(
                     color = stormLevel.color,
                     startAngle = 135f,
                     sweepAngle = 270f * progress,
                     useCenter = false,
-                    style = androidx.compose.ui.graphics.PaintingStyle.Stroke,
-                    strokeWidth = strokeWidth,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(strokeWidth = strokeWidth),
                     topLeft = center - androidx.compose.ui.geometry.Offset(radius, radius),
                     size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2)
                 )
@@ -209,7 +209,7 @@ private fun AlertItem(alert: com.olyalya.data.model.SpaceWeatherAlert) {
                 text = alert.message.take(100) + (if (alert.message.length > 100) "..." else ""),
                 style = WeatherTypography.BodySmall.copy(color = Color.White.copy(alpha = 0.7f)),
                 maxLines = 2,
-                overflow = androidx.compose.ui.text.TextOverflow.Ellipsis
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }
     }
@@ -238,7 +238,8 @@ private fun KpForecastSection(forecast: List<KpForecastEntry>) {
                     date = date,
                     maxKp = maxKp,
                     stormLevel = maxStormLevel,
-                    isForecast = isForecast
+                    isForecast = isForecast,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -250,7 +251,8 @@ private fun ForecastDayItem(
     date: java.time.LocalDate,
     maxKp: Double,
     stormLevel: StormLevel,
-    isForecast: Boolean
+    isForecast: Boolean,
+    modifier: Modifier = Modifier
 ) {
     val dayName = when (date.dayOfWeek) {
         java.time.DayOfWeek.MONDAY -> "Пн"
@@ -264,8 +266,7 @@ private fun ForecastDayItem(
     
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .weight(1f)
+        modifier = modifier
             .padding(vertical = 8.dp)
             .background(
                 Color.White.copy(alpha = if (isForecast) 0.05f else 0.1f),
@@ -307,20 +308,20 @@ private fun SolarWindSection(solarWind: com.olyalya.data.model.SolarWindData?) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                SolarWindItem(label = "Скорость", value = "${sw.speed?.toInt() ?: 0} км/с", icon = "💨")
-                SolarWindItem(label = "Плотность", value = "${sw.density?.formatTemp() ?: "0"} п/см³", icon = "🔬")
-                SolarWindItem(label = "Bz", value = "${sw.bz?.formatTemp() ?: "0"} нТл", icon = sw.bz?.let { if (it < 0) "🔻" else "🔺" } ?: "➖")
-                SolarWindItem(label = "Bt", value = "${sw.bt?.toInt() ?: 0} нТл", icon = "🧲")
+                SolarWindItem(label = "Скорость", value = "${sw.speed?.toInt() ?: 0} км/с", icon = "💨", modifier = Modifier.weight(1f))
+                SolarWindItem(label = "Плотность", value = "${sw.density?.formatTemp() ?: "0"} п/см³", icon = "🔬", modifier = Modifier.weight(1f))
+                SolarWindItem(label = "Bz", value = "${sw.bz?.formatTemp() ?: "0"} нТл", icon = sw.bz?.let { if (it < 0) "🔻" else "🔺" } ?: "➖", modifier = Modifier.weight(1f))
+                SolarWindItem(label = "Bt", value = "${sw.bt?.toInt() ?: 0} нТл", icon = "🧲", modifier = Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun SolarWindItem(label: String, value: String, icon: String) {
+private fun SolarWindItem(label: String, value: String, icon: String, modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.weight(1f)
+        modifier = modifier
     ) {
         Text(text = icon, fontSize = 24.sp)
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 4.dp))

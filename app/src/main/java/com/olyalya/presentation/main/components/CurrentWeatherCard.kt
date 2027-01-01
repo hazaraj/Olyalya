@@ -1,6 +1,6 @@
 package com.olyalya.presentation.main.components
 
-import androidx.compose.animation.core.animateContentSize
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.spacer
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import coil.compose.AsyncImage
 import com.olyalya.data.model.CurrentWeatherUi
 import com.olyalya.data.model.WeatherCondition
 import com.olyalya.presentation.theme.WeatherColors
@@ -71,7 +71,7 @@ fun CurrentWeatherCard(
             
             // Temperature
             Text(
-                text = formatTemp(weather.temperature),
+                text = weather.temperature.formatTemp(),
                 style = WeatherTypography.DisplayLarge,
                 color = palette.onSurface
             )
@@ -89,7 +89,7 @@ fun CurrentWeatherCard(
             
             // Feels like
             Text(
-                text = "Ощущается как ${formatTemp(weather.feelsLike)}",
+                text = "Ощущается как ${weather.feelsLike.formatTemp()}",
                 style = WeatherTypography.BodyMedium,
                 color = palette.onSurface.copy(alpha = 0.6f)
             )
@@ -126,7 +126,7 @@ fun CurrentWeatherCard(
                 DetailItem(
                     icon = "💨",
                     label = "Ветер",
-                    value = "${weather.windSpeed.toInt()} м/с ${formatWindDirection(weather.windDirection)}",
+                    value = "${weather.windSpeed.toInt()} м/с ${weather.windDirection.formatWindDirection()}",
                     palette = palette
                 )
             }
@@ -141,13 +141,13 @@ fun CurrentWeatherCard(
                 SunTimeItem(
                     icon = "🌅",
                     label = "Восход",
-                    time = formatTime(weather.sunrise * 1000),
+                    time = (weather.sunrise * 1000).formatTime(),
                     palette = palette
                 )
                 SunTimeItem(
                     icon = "🌇",
                     label = "Закат",
-                    time = formatTime(weather.sunset * 1000),
+                    time = (weather.sunset * 1000).formatTime(),
                     palette = palette
                 )
             }

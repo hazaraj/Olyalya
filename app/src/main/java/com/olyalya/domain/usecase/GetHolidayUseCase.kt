@@ -9,7 +9,7 @@ class GetHolidayUseCase @Inject constructor(
     private val repository: WeatherRepository
 ) {
     
-    operator fun invoke() = repository.getHolidays()
+    suspend operator fun invoke() = repository.getHolidays()
     
     fun observe(): Flow<HolidayUiState?> = repository.observeHolidays()
 }

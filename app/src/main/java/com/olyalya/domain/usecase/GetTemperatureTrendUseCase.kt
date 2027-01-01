@@ -8,5 +8,5 @@ class GetTemperatureTrendUseCase @Inject constructor(
     private val repository: WeatherRepository
 ) {
     
-    operator fun invoke(days: Int = 30) = repository.getTemperatureTrend(days)
+    suspend operator fun invoke(days: Int = 30) = repository.getTemperatureTrend(days)
 }

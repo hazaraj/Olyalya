@@ -1,6 +1,6 @@
 package com.olyalya.presentation.main.components
 
-import androidx.compose.animation.core.animateContentSize
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.spacer
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
@@ -215,10 +216,9 @@ private fun HolidayItem(
         }
         if (isLocal) {
             androidx.compose.material3.Badge(
-                badgeContent = { Text(text = "РФ", style = WeatherTypography.Caption.copy(color = Color.White), fontWeight = FontWeight.Bold) },
-                backgroundColor = Color(0xFFF44336)
+                containerColor = Color(0xFFF44336)
             ) {
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(0.dp))
+                Text(text = "РФ", style = WeatherTypography.Caption.copy(color = Color.White), fontWeight = FontWeight.Bold)
             }
         }
     }

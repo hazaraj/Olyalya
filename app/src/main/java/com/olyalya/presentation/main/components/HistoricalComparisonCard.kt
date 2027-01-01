@@ -1,22 +1,23 @@
 package com.olyalya.presentation.main.components
 
-import androidx.compose.animation.core.animateContentSize
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.spacer
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.navigation.compose.NavController
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavController
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,10 +105,11 @@ private fun ComparisonContent(
         ) {
             ComparisonColumn(
                 label = "Сейчас",
-                value = formatTemp(current.temperature),
+                value = current.temperature.formatTemp(),
                 subtitle = current.conditionDescription,
                 isHighlighted = tempDiff > 0,
-                palette = palette
+                palette = palette,
+                modifier = Modifier.weight(1f)
             )
             
             // Delta indicator
@@ -122,10 +124,11 @@ private fun ComparisonContent(
             
             ComparisonColumn(
                 label = "1975 год",
-                value = formatTemp(historical.avgTemp!!),
+                value = historical.avgTemp!!.formatTemp(),
                 subtitle = "Средняя за день",
                 isHighlighted = tempDiff < 0,
-                palette = palette
+                palette = palette,
+                modifier = Modifier.weight(1f)
             )
         }
         
@@ -158,7 +161,7 @@ private fun ComparisonContent(
                 )
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = 8.dp))
                 Text(
-                    text = "Разница: ${formatTempDiff(tempDiff)}",
+                    text = "Разница: ${tempDiff.formatTempDiff()}",
                     style = WeatherTypography.TitleMedium.copy(
                         color = deltaColor,
                         fontWeight = FontWeight.Bold
@@ -205,7 +208,8 @@ private fun ComparisonContent(
                     label = "Осадки",
                     current = "${current.humidity}% влажн.",
                     historical = "${historical.precipitation!!.toInt()} мм",
-                    palette = palette
+                    palette = palette,
+                    modifier = Modifier.weight(1f)
                 )
             }
             if (historical.windSpeed != null) {
@@ -213,7 +217,8 @@ private fun ComparisonContent(
                     label = "Ветер",
                     current = "${current.windSpeed.toInt()} м/с",
                     historical = "${historical.windSpeed!!.toInt()} м/с",
-                    palette = palette
+                    palette = palette,
+                    modifier = Modifier.weight(1f)
                 )
             }
             if (historical.pressure != null) {
@@ -221,7 +226,8 @@ private fun ComparisonContent(
                     label = "Давление",
                     current = "${current.pressure} гПа",
                     historical = "${historical.pressure!!.toInt()} гПа",
-                    palette = palette
+                    palette = palette,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -234,11 +240,12 @@ private fun ComparisonColumn(
     value: String,
     subtitle: String,
     isHighlighted: Boolean,
-    palette: com.olyalya.presentation.theme.WeatherPalette
+    palette: com.olyalya.presentation.theme.WeatherPalette,
+    modifier: Modifier = Modifier
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.weight(1f)
+        modifier = modifier
     ) {
         Text(text = label, style = WeatherTypography.LabelLarge, color = palette.onSurface.copy(alpha = 0.6f))
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
@@ -259,12 +266,12 @@ private fun MetricComparison(
     label: String,
     current: String,
     historical: String,
-    palette: com.olyalya.presentation.theme.WeatherPalette
+    palette: com.olyalya.presentation.theme.WeatherPalette,
+    modifier: Modifier = Modifier
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .weight(1f)
+        modifier = modifier
             .padding(vertical = 8.dp)
     ) {
         Text(text = label, style = WeatherTypography.Caption, color = palette.onSurface.copy(alpha = 0.5f))

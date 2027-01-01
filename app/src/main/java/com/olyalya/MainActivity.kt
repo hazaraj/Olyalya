@@ -3,7 +3,9 @@ package com.olyalya
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier.Modifier
 import com.olyalya.presentation.navigation.AppNavHost
 import com.olyalya.presentation.theme.OlyalyaTheme
 
@@ -14,7 +16,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             OlyalyaTheme(context = this) {
                 Surface(
-                    modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize(),
                     color = androidx.compose.material3.MaterialTheme.colorScheme.background
                 ) {
                     AppNavHost()

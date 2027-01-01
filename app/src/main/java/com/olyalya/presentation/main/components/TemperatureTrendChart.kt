@@ -2,11 +2,16 @@ package com.olyalya.presentation.main.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
@@ -14,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -130,39 +137,36 @@ private fun MiniChartCanvas(
     palette: com.olyalya.presentation.theme.WeatherPalette,
     modifier: Modifier
 ) {
-    androidx.compose.ui.graphics.Canvas(modifier = modifier) {
+    androidx.compose.foundation.Canvas(modifier = modifier) {
         val width = size.width
         val height = size.height
         val padding = 40f
         val chartWidth = width - 2 * padding
         val chartHeight = height - 2 * padding
-        
+
         if (points.size < 2) return@Canvas
-        
+
         // Find min/max temps for scaling
-        val allTemps = points.flatMap { 
-            listOfNotNull(it.currentYearAvg, it.historicalAvg, it.climatologyAvg) 
-        }
+        val allTemps = points.flatMap {
+            listOfNotNull(it.currentYearAvg, it.historicalAvg, it.climatologyAvg)
+        }.map { it.toFloat() }
         val minTemp = allTemps.minOrNull() ?: 0f
         val maxTemp = allTemps.maxOrNull() ?: 30f
         val tempRange = (maxTemp - minTemp).coerceAtLeast(1f)
-        
+
         // Draw grid lines
-        val gridPaint = androidx.compose.ui.graphics.Paint().apply {
-            color = palette.onSurface.copy(alpha = 0.1f)
-            strokeWidth = 1f
-        }
-        
+        val gridColor = palette.onSurface.copy(alpha = 0.1f)
+
         for (i in 0..4) {
             val y = padding + (i / 4f) * chartHeight
-            drawLine(gridPaint, start = androidx.compose.ui.geometry.Offset(padding, y), end = androidx.compose.ui.geometry.Offset(width - padding, y))
+            drawLine(gridColor, start = androidx.compose.ui.geometry.Offset(padding, y), end = androidx.compose.ui.geometry.Offset(width - padding, y), strokeWidth = 1f)
         }
-        
+
         // Draw datasets
         val datasets = listOf(
-            ChartDataset(points.map { it.currentYearAvg }, Color(0xFFE53935), "current"),
-            ChartDataset(points.map { it.historicalAvg }, Color(0xFF1E88E5), "historical"),
-            ChartDataset(points.map { it.climatologyAvg }, Color(0xFF43A047), "climatology")
+            ChartDataset(points.map { it.currentYearAvg?.toFloat() }, Color(0xFFE53935), "current"),
+            ChartDataset(points.map { it.historicalAvg?.toFloat() }, Color(0xFF1E88E5), "historical"),
+            ChartDataset(points.map { it.climatologyAvg?.toFloat() }, Color(0xFF43A047), "climatology")
         )
         
         datasets.forEach { dataset ->
@@ -184,48 +188,34 @@ private fun MiniChartCanvas(
                 }
             }
             
-            val paint = androidx.compose.ui.graphics.Paint().apply {
-                color = dataset.color
-                strokeWidth = 2f
-                style = androidx.compose.ui.graphics.PaintingStyle.Stroke
-            }
-            drawPath(path, paint)
+            drawPath(path, dataset.color, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
         }
-        
+
         // Draw points for current year
-        val pointPaint = androidx.compose.ui.graphics.Paint().apply {
-            color = Color(0xFFE53935)
-            style = androidx.compose.ui.graphics.PaintingStyle.Fill
-        }
-        
         points.forEachIndexed { index, point ->
             point.currentYearAvg?.let { value ->
                 val x = padding + (index / (points.size - 1).toFloat()) * chartWidth
-                val y = padding + chartHeight - ((value - minTemp) / tempRange) * chartHeight
-                drawCircle(pointPaint, center = androidx.compose.ui.geometry.Offset(x, y), radius = 4f)
+                val y = padding + chartHeight - ((value.toFloat() - minTemp) / tempRange) * chartHeight
+                drawCircle(
+                    color = Color(0xFFE53935),
+                    radius = 4f,
+                    center = androidx.compose.ui.geometry.Offset(x, y)
+                )
             }
         }
-        
+
         // Temperature labels on Y axis
-        val textPaint = androidx.compose.ui.graphics.Paint().apply {
-            color = palette.onSurface.copy(alpha = 0.5f)
-            textSize = 24f
+        val textPaint = android.graphics.Paint().apply {
+            isAntiAlias = true
+            color = palette.onSurface.copy(alpha = 0.5f).toArgb()
+            textSize = 20f
         }
-        
+
         for (i in 0..4) {
             val temp = maxTemp - (i * tempRange / 4)
             val y = padding + (i / 4f) * chartHeight
             val text = "${temp.toInt()}°"
-            val textMeasurer = androidx.compose.ui.text.TextMeasurer
-            // Simplified - just draw at fixed positions
-            drawText(
-                text = androidx.compose.ui.text.AnnotatedString(text),
-                offset = androidx.compose.ui.geometry.Offset(4f, y - 12f),
-                style = androidx.compose.ui.text.TextStyle(
-                    color = palette.onSurface.copy(alpha = 0.5f),
-                    fontSize = 20.sp
-                )
-            )
+            drawContext.canvas.nativeCanvas.drawText(text, 4f, y - 12f + textPaint.textSize, textPaint)
         }
     }
 }

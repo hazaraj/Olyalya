@@ -1,15 +1,17 @@
 package com.olyalya.presentation.main.components
 
-import androidx.compose.animation.core.animateContentSize
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.spacer
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
@@ -89,14 +91,16 @@ fun MoonCard(
                 MoonTimeItem(
                     icon = "🌅",
                     label = "Восход",
-                    time = moonState.currentPhase.moonrise?.let { formatTime(java.time.OffsetDateTime.parse(it).toInstant().toEpochMilli()) } ?: "—",
-                    palette = palette
+                    time = moonState.currentPhase.moonrise?.let { java.time.OffsetDateTime.parse(it).toInstant().toEpochMilli().formatTime() } ?: "—",
+                    palette = palette,
+                    modifier = Modifier.weight(1f)
                 )
                 MoonTimeItem(
                     icon = "🌇",
                     label = "Закат",
-                    time = moonState.currentPhase.moonset?.let { formatTime(java.time.OffsetDateTime.parse(it).toInstant().toEpochMilli()) } ?: "—",
-                    palette = palette
+                    time = moonState.currentPhase.moonset?.let { java.time.OffsetDateTime.parse(it).toInstant().toEpochMilli().formatTime() } ?: "—",
+                    palette = palette,
+                    modifier = Modifier.weight(1f)
                 )
             }
             
@@ -111,7 +115,7 @@ fun MoonCard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 moonState.next7Days.forEach { phase ->
-                    MoonPhaseSmallItem(phase = phase)
+                    MoonPhaseSmallItem(phase = phase, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -122,14 +126,14 @@ fun MoonCard(
 private fun MoonVisual(phase: Double, size: androidx.compose.ui.unit.Dp) {
     val progress = phase
     
-    androidx.compose.ui.graphics.Canvas(modifier = Modifier.size(size)) {
-        val center = androidx.compose.ui.geometry.Offset(size.width.toPx() / 2f, size.height.toPx() / 2f)
-        val radius = size.width.toPx() / 2f
+    androidx.compose.foundation.Canvas(modifier = Modifier.size(size)) {
+        val center = androidx.compose.ui.geometry.Offset(size.toPx() / 2f, size.toPx() / 2f)
+        val radius = size.toPx() / 2f
         
         // Draw moon phase
         // 0 = new moon (dark), 0.5 = full moon (bright), 1 = new moon
         val isWaxing = progress < 0.5
-        val illuminatedFraction = if (isWaxing) progress * 2 else (1 - progress) * 2
+        val illuminatedFraction = (if (isWaxing) progress * 2 else (1 - progress) * 2).toFloat()
         
         // Dark circle base
         drawCircle(
@@ -144,11 +148,11 @@ private fun MoonVisual(phase: Double, size: androidx.compose.ui.unit.Dp) {
             
             if (illuminatedFraction >= 0.5) {
                 // More than half illuminated - draw circle minus dark crescent
-                val darkFraction = 1 - illuminatedFraction
+                val darkFraction = 1f - illuminatedFraction
                 path.addCircle(center.x, center.y, radius)
-                
+
                 val darkPath = androidx.compose.ui.graphics.Path()
-                val xOffset = (darkFraction - 0.5) * radius * 2 * (if (isWaxing) 1 else -1)
+                val xOffset = (darkFraction - 0.5f) * radius * 2f * (if (isWaxing) 1f else -1f)
                 darkPath.addOval(
                     androidx.compose.ui.geometry.Rect(
                         center.x - radius + xOffset,
@@ -172,11 +176,11 @@ private fun MoonVisual(phase: Double, size: androidx.compose.ui.unit.Dp) {
                         center.x + (if (isWaxing) -xOffset else xOffset),
                         center.y
                     ),
-                    radius = radius * (darkFraction * 2).coerceIn(0f, 1f)
+                    radius = radius * (darkFraction * 2f).coerceIn(0f, 1f)
                 )
             } else {
                 // Less than half - draw crescent
-                val crescentWidth = illuminatedFraction * radius * 2
+                val crescentWidth = illuminatedFraction * radius * 2f
                 drawCircle(
                     color = Color(0xFFFFD54F),
                     center = center,
@@ -198,8 +202,7 @@ private fun MoonVisual(phase: Double, size: androidx.compose.ui.unit.Dp) {
             color = Color(0xFFFFD54F).copy(alpha = 0.1f),
             center = center,
             radius = radius * 1.1f,
-            style = androidx.compose.ui.graphics.PaintingStyle.Stroke,
-            strokeWidth = 4f
+            style = androidx.compose.ui.graphics.drawscope.Stroke(strokeWidth = 4f)
         )
     }
 }
@@ -209,11 +212,12 @@ private fun MoonTimeItem(
     icon: String,
     label: String,
     time: String,
-    palette: com.olyalya.presentation.theme.WeatherPalette
+    palette: com.olyalya.presentation.theme.WeatherPalette,
+    modifier: Modifier = Modifier
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.weight(1f)
+        modifier = modifier
     ) {
         Text(text = icon, fontSize = 24.sp)
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 4.dp))
@@ -223,11 +227,10 @@ private fun MoonTimeItem(
 }
 
 @Composable
-private fun MoonPhaseSmallItem(phase: MoonPhaseData) {
+private fun MoonPhaseSmallItem(phase: MoonPhaseData, modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .weight(1f)
+        modifier = modifier
             .padding(vertical = 8.dp)
             .background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(12.dp))
             .padding(8.dp)

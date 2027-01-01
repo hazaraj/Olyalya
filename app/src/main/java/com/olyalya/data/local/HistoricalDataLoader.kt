@@ -1,6 +1,7 @@
 package com.olyalya.data.local
 
 import android.content.Context
+import com.olyalya.R
 import com.olyalya.data.model.HistoricalWeatherEntity
 import com.olyalya.data.model.HistoricalWeatherUi
 import java.io.BufferedReader

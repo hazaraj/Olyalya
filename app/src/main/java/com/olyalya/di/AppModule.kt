@@ -180,9 +180,10 @@ object AppModule {
         historyApi: HistoryApi,
         holidayApi: HolidayApi,
         historicalDataLoader: HistoricalDataLoader,
-        database: WeatherDatabase
+        database: WeatherDatabase,
+        @ApplicationContext context: Context
     ): WeatherRepository {
-        return WeatherRepositoryImpl(openWeatherApi, forecastApi, meteostatApi, spaceWeatherApi, moonApi, historyApi, holidayApi, historicalDataLoader, database)
+        return WeatherRepositoryImpl(openWeatherApi, forecastApi, meteostatApi, spaceWeatherApi, moonApi, historyApi, holidayApi, historicalDataLoader, database, context)
     }
 
     @Provides

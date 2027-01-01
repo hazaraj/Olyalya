@@ -33,9 +33,10 @@ class ChartViewModel @Inject constructor(
             }
             
             val result = getTemperatureTrendUseCase(days)
-            if (result is Result.Success) {
+            val points = result.getOrNull()
+            if (points != null) {
                 _chartState.value = ChartUiState(
-                    trendPoints = result.value,
+                    trendPoints = points,
                     selectedRange = range
                 )
             }

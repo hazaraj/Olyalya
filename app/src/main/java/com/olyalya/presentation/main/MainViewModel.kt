@@ -21,6 +21,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import java.time.LocalDate
@@ -97,30 +98,28 @@ class MainViewModel @Inject constructor(
             _historyState.value = historyResult
             _holidayState.value = holidayResult
             _trendData.value = ChartUiState(
-                trendPoints = if (trendResult is Result.Success) trendResult.value else emptyList(),
+                trendPoints = trendResult.getOrNull() ?: emptyList(),
                 selectedRange = _chartRange.value
             )
-            
-            when {
-                currentResult is Result.Success -> {
-                    _uiState.value = WeatherUiState.Success(
-                        current = currentResult.value,
-                        historical = if (historicalResult is Result.Success) historicalResult.value else null
+
+            val current = currentResult.getOrNull()
+            if (current != null) {
+                _uiState.value = WeatherUiState.Success(
+                    current = current,
+                    historical = historicalResult.getOrNull()
+                )
+            } else {
+                val cached = getCurrentWeatherUseCase.observe().firstOrNull()
+                if (cached != null) {
+                    _uiState.value = WeatherUiState.Offline(
+                        cached,
+                        historicalResult.getOrNull()
                     )
-                }
-                currentResult is Result.Failure -> {
-                    val cached = getCurrentWeatherUseCase.observe().firstOrNull()
-                    if (cached != null) {
-                        _uiState.value = WeatherUiState.Offline(
-                            cached, 
-                            if (historicalResult is Result.Success) historicalResult.value else null
-                        )
-                    } else {
-                        _uiState.value = WeatherUiState.Error(
-                            message = "Ошибка загрузки: ${currentResult.exception.message}",
-                            retryAction = { loadAllData(true) }
-                        )
-                    }
+                } else {
+                    _uiState.value = WeatherUiState.Error(
+                        message = "Ошибка загрузки: ${currentResult.exceptionOrNull()?.message ?: "неизвестная ошибка"}",
+                        retryAction = { loadAllData(true) }
+                    )
                 }
             }
         }
@@ -135,17 +134,15 @@ class MainViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val result = getTemperatureTrendUseCase(days)
-            if (result is Result.Success) {
+            val points = result.getOrNull()
+            if (points != null) {
                 _trendData.value = ChartUiState(
-                    trendPoints = result.value,
+                    trendPoints = points,
                     selectedRange = range
                 )
             }
         }
     }
-    
-    // Helper for sealed Result class
-    private inline fun <T> Result<T>.getOrNull(): T? = if (this is Result.Success) value else null
 }
 
 data class ChartUiState(

@@ -17,14 +17,14 @@ object WeatherTypography {
     
     val DisplayMedium = TextStyle(
         fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Regular,
+        fontWeight = FontWeight.Normal,
         fontSize = 48.sp,
         lineHeight = 56.sp
     )
     
     val HeadlineLarge = TextStyle(
         fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Regular,
+        fontWeight = FontWeight.Normal,
         fontSize = 32.sp,
         lineHeight = 40.sp
     )
@@ -52,14 +52,14 @@ object WeatherTypography {
     
     val BodyLarge = TextStyle(
         fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Regular,
+        fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp
     )
     
     val BodyMedium = TextStyle(
         fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Regular,
+        fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp
     )
@@ -73,14 +73,14 @@ object WeatherTypography {
     
     val BodySmall = TextStyle(
         fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Regular,
+        fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp
     )
     
     val Caption = TextStyle(
         fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Regular,
+        fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp
     )

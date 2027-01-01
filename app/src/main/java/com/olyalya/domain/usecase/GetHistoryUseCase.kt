@@ -9,7 +9,7 @@ class GetHistoryUseCase @Inject constructor(
     private val repository: WeatherRepository
 ) {
     
-    operator fun invoke() = repository.getHistory()
+    suspend operator fun invoke() = repository.getHistory()
     
     fun observe(): Flow<HistoryUiState?> = repository.observeHistory()
 }

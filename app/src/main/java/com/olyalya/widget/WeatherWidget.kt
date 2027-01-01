@@ -15,7 +15,6 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
-import androidx.glance.layout.Arrangement
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
@@ -26,6 +25,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.olyalya.MainActivity
 import kotlin.math.roundToInt
@@ -94,14 +94,14 @@ class WeatherWidget : GlanceAppWidget() {
     @Composable
     @GlanceComposable
     private fun Content(context: Context, state: WidgetWeatherState) {
-        val dimColor = colorProvider(0xFF90A4AE)
+        val dimColor = colorProvider(0xFF90A4AE.toInt())
         val brightColor = colorProvider(0xFFFFFFFF.toInt())
-        val accentColor = colorProvider(if (state.isStale) 0xFF607D8B.toInt() else 0xFF64B5F6)
+        val accentColor = colorProvider(if (state.isStale) 0xFF607D8B.toInt() else 0xFF64B5F6.toInt())
 
         Box(
             modifier = GlanceModifier
                 .fillMaxSize()
-                .background(colorProvider(0xFF1A1A2E))
+                .background(colorProvider(0xFF1A1A2E.toInt()))
                 .padding(16.dp)
         ) {
             Column(
@@ -110,19 +110,19 @@ class WeatherWidget : GlanceAppWidget() {
             ) {
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Vertical.CenterVertically
                 ) {
                     Text(
                         text = "🌤 Olyalya",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = brightColor
+                        style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = brightColor)
                     )
+                    Spacer(modifier = GlanceModifier.defaultWeight())
                     Text(
                         text = if (state.isStale) "Данные устарели" else formatLastUpdated(state.lastUpdated),
-                        fontSize = 10.sp,
-                        color = if (state.isStale) colorProvider(0xFFFF9800) else dimColor
+                        style = TextStyle(
+                            fontSize = 10.sp,
+                            color = if (state.isStale) colorProvider(0xFFFF9800.toInt()) else dimColor
+                        )
                     )
                 }
 
@@ -131,78 +131,106 @@ class WeatherWidget : GlanceAppWidget() {
                 if (state.temperature != null) {
                     Row(
                         modifier = GlanceModifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.Vertical.CenterVertically
                     ) {
+                        Spacer(modifier = GlanceModifier.defaultWeight())
                         Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
                             Text(
                                 text = "${state.temperature}°",
-                                fontSize = 36.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = brightColor
+                                style = TextStyle(
+                                    fontSize = 36.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = brightColor
+                                )
                             )
-                            Text(text = state.conditionDescription, fontSize = 12.sp, color = dimColor)
+                            Text(
+                                text = state.conditionDescription,
+                                style = TextStyle(fontSize = 12.sp, color = dimColor)
+                            )
                         }
-
+                        Spacer(modifier = GlanceModifier.defaultWeight())
                         state.diffFrom1975?.let { diff ->
                             Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
-                                Text(text = "1975: ${formatDiff(-diff)}", fontSize = 14.sp, color = dimColor)
+                                Text(
+                                    text = "1975: ${formatDiff(-diff)}",
+                                    style = TextStyle(fontSize = 14.sp, color = dimColor)
+                                )
                                 Text(
                                     text = formatDiff(diff),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colorProvider(diffColor(diff))
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colorProvider(diffColor(diff))
+                                    )
                                 )
                             }
                         }
+                        Spacer(modifier = GlanceModifier.defaultWeight())
                     }
                 } else {
-                    Text(text = "Нет данных о погоде", fontSize = 14.sp, color = dimColor)
+                    Text(
+                        text = "Нет данных о погоде",
+                        style = TextStyle(fontSize = 14.sp, color = dimColor)
+                    )
                 }
 
                 Spacer(modifier = GlanceModifier.height(12.dp))
 
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.Vertical.CenterVertically
                 ) {
+                    Spacer(modifier = GlanceModifier.defaultWeight())
                     Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
                         Text(
                             text = "☄️ Kp ${String.format("%.1f", state.kp)}",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = colorProvider(state.stormColor)
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colorProvider(state.stormColor)
+                            )
                         )
-                        Text(text = state.stormLabel, fontSize = 10.sp, color = colorProvider(state.stormColor))
+                        Text(
+                            text = state.stormLabel,
+                            style = TextStyle(fontSize = 10.sp, color = colorProvider(state.stormColor))
+                        )
                     }
+                    Spacer(modifier = GlanceModifier.defaultWeight())
                     Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
                         Text(
                             text = "${state.moonIcon} ${state.illumination}%",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = colorProvider(0xFFFFD547)
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colorProvider(0xFFFFD547.toInt())
+                            )
                         )
-                        Text(text = state.moonPhaseName, fontSize = 10.sp, color = dimColor)
+                        Text(
+                            text = state.moonPhaseName,
+                            style = TextStyle(fontSize = 10.sp, color = dimColor)
+                        )
                     }
+                    Spacer(modifier = GlanceModifier.defaultWeight())
                 }
 
                 Spacer(modifier = GlanceModifier.height(12.dp))
 
                 Row(
-                    modifier = GlanceModifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                    modifier = GlanceModifier.fillMaxWidth()
                 ) {
+                    Spacer(modifier = GlanceModifier.defaultWeight())
                     Button(
                         label = "🔄 Обновить",
                         background = accentColor,
                         modifier = GlanceModifier.clickable(startApp(context, refresh = true))
                     )
+                    Spacer(modifier = GlanceModifier.defaultWeight())
                     Button(
                         label = "📱 Открыть",
-                        background = colorProvider(0xFF1E88E5),
+                        background = colorProvider(0xFF1E88E5.toInt()),
                         modifier = GlanceModifier.clickable(startApp(context, refresh = false))
                     )
+                    Spacer(modifier = GlanceModifier.defaultWeight())
                 }
             }
         }
@@ -219,9 +247,11 @@ class WeatherWidget : GlanceAppWidget() {
         ) {
             Text(
                 text = label,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = colorProvider(0xFF0D0D1A)
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colorProvider(0xFF0D0D1A.toInt())
+                )
             )
         }
     }
